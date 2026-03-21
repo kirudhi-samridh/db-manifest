@@ -1,0 +1,21 @@
+# Database profile: Chinook (PostgreSQL) — music store sample DB
+
+db_name: chinook
+db_type: postgresql
+
+connection_params:
+  host:     localhost
+  port:     5432
+  dbname:   chinook
+  user:     postgres
+  password: password123
+
+scanner:
+  schema:             public
+  sample_size:        2000
+  enrich_with_claude: true
+  exclude_tables:     []
+
+output:
+  path:      ./output
+  log_level: INFO

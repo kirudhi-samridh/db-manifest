@@ -1,0 +1,22 @@
+# Database profile: AdventureWorks (SQL Server)
+
+db_name: adventureworks
+db_type: sqlserver  # uses TOP N, GETDATE(), [] quoting
+
+connection_params:
+  host:     localhost
+  port:     1433
+  dbname:   AdventureWorks2019
+  user:     sa
+  password: your_password
+
+scanner:
+  schema:             Sales
+  sample_size:        2000
+  enrich_with_claude: true
+  exclude_tables:
+    - sysdiagrams
+
+output:
+  path:      ./output
+  log_level: INFO

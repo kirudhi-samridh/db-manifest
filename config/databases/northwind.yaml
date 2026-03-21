@@ -1,0 +1,25 @@
+# Database profile: Northwind (PostgreSQL)
+
+db_name: northwind
+db_type: postgresql  # postgresql | mysql | sqlserver | snowflake | bigquery | sqlite
+
+connection_params:
+  host:            localhost
+  port:            5432
+  dbname:          northwind
+  user:            postgres
+  password:        password123
+  connect_timeout: 10
+  # sslmode: require
+
+scanner:
+  schema:             public
+  sample_size:        2000
+  enrich_with_claude: true
+  exclude_tables:
+    - schema_migrations
+    - ar_internal_metadata
+
+output:
+  path:      ./output
+  log_level: INFO

@@ -1,0 +1,20 @@
+# ── DB drivers — install only what you need ───────────────────
+psycopg2-binary>=2.9        # PostgreSQL
+
+# ── Core framework ────────────────────────────────────────────
+pyyaml>=6.0
+requests>=2.31
+python-dotenv>=1.0          # load .env for ANTHROPIC_API_KEY
+
+# ── Vector store (semantic table search) ─────────────────────
+chromadb>=0.5,<1.0          # embedded vector DB — 1.x uses Rust backend, not yet stable on all Windows
+
+# ── Anthropic SDK (cleaner than raw requests) ─────────────────
+anthropic>=0.28
+
+# ── MCP Server (Step 6) ───────────────────────────────────────
+mcp>=1.0                    # Model Context Protocol SDK
+
+# ── Optional: eval harness charts ─────────────────────────────
+# matplotlib>=3.7
+# numpy>=1.24

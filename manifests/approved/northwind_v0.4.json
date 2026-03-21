@@ -1,0 +1,3994 @@
+{
+  "db_type": "postgresql",
+  "db_name": "northwind",
+  "schema": "public",
+  "generated_at": "2026-03-14T07:51:01.172470+00:00",
+  "tables": [
+    {
+      "name": "categories",
+      "schema": "public",
+      "row_count": 8,
+      "columns": [
+        {
+          "name": "category_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Category ID",
+          "business_description": "Unique numeric identifier for each product category; typically used as a foreign key in the products table.",
+          "aliases": [
+            "category key",
+            "category number"
+          ]
+        },
+        {
+          "name": "category_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Beverages": "Soft drinks, coffees, teas, beers, and ales",
+            "Condiments": "Sauces, relishes, spreads, and seasonings",
+            "Confections": "Desserts, candies, and sweet breads",
+            "Dairy Products": "Cheese and dairy items",
+            "Grains/Cereals": "Breads, crackers, pasta, and cereal",
+            "Meat/Poultry": "Prepared meats and poultry products",
+            "Produce": "Dried fruit and bean curd",
+            "Seafood": "Seaweed and fish products"
+          },
+          "is_foreign_key": false,
+          "human_label": "Category Name",
+          "business_description": "The display name of the product category as shown to customers and used in reporting.",
+          "aliases": [
+            "category",
+            "product type",
+            "product group"
+          ],
+          "review_flags": [
+            "'category_name' looks like a category/enum (values: ['Beverages', 'Condiments', 'Confections', 'Dairy Products', 'Grains/Cereals', 'Meat/Poultry', 'Produce', 'Seafood']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "description",
+          "data_type": "text",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Breads, crackers, pasta, and cereal": "Breads, crackers, pasta, and cereal",
+            "Cheeses": "Cheeses",
+            "Desserts, candies, and sweet breads": "Desserts, candies, and sweet breads",
+            "Dried fruit and bean curd": "Dried fruit and bean curd",
+            "Prepared meats": "Prepared meats",
+            "Seaweed and fish": "Seaweed and fish",
+            "Soft drinks, coffees, teas, beers, and ales": "Soft drinks, coffees, teas, beers, and ales",
+            "Sweet and savory sauces, relishes, spreads, and seasonings": "Sweet and savory sauces, relishes, spreads, and seasonings"
+          },
+          "is_foreign_key": false,
+          "human_label": "Category Description",
+          "business_description": "A plain-language explanation of what types of products belong to this category; intended for display or documentation purposes.",
+          "aliases": [
+            "category details",
+            "category summary"
+          ],
+          "review_flags": [
+            "'description' looks like a category/enum (values: ['Breads, crackers, pasta, and cereal', 'Cheeses', 'Desserts, candies, and sweet breads', 'Dried fruit and bean curd', 'Prepared meats', 'Seaweed and fish', 'Soft drinks, coffees, teas, beers, and ales', 'Sweet and savory sauces, relishes, spreads, and seasonings']). Confirm meanings.",
+            "[Claude] Descriptions are brief and may not fully represent all products in a category; consider expanding for customer-facing use."
+          ]
+        },
+        {
+          "name": "picture",
+          "data_type": "bytea",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": true,
+          "skip_reason": "Raw bytea — not queryable as-is",
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "groupable": false,
+          "filterable": false,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Category Image",
+          "business_description": "Binary image data representing the category; stored as a binary large object (BLOB). Not useful for SQL reporting.",
+          "aliases": [
+            "category photo",
+            "category icon"
+          ],
+          "review_flags": [
+            "[Claude] Column contains raw binary data (bytea); confirm image format and whether images are still in use or have been migrated to file storage."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_categories",
+          "human_terms": [
+            "how many categories do we have",
+            "number of product categories"
+          ],
+          "formula": "SELECT COUNT(*) FROM public.categories",
+          "requires_tables": [
+            "categories"
+          ],
+          "description": "Total count of distinct product categories in the catalog."
+        },
+        {
+          "name": "products_per_category",
+          "human_terms": [
+            "how many products are in each category",
+            "product count by category"
+          ],
+          "formula": "SELECT c.category_name, COUNT(p.product_id) AS product_count FROM public.categories c LEFT JOIN public.products p ON c.category_id = p.category_id GROUP BY c.category_name ORDER BY product_count DESC",
+          "requires_tables": [
+            "categories",
+            "products"
+          ],
+          "description": "Number of products assigned to each category; helps identify over- or under-represented categories.",
+          "review_flag": "Assumes a products table exists with a category_id foreign key; confirm table and column names."
+        },
+        {
+          "name": "revenue_by_category",
+          "human_terms": [
+            "which category makes the most money",
+            "sales by category",
+            "revenue per product category"
+          ],
+          "formula": "SELECT c.category_name, SUM(od.unit_price * od.quantity * (1 - od.discount)) AS total_revenue FROM public.categories c JOIN public.products p ON c.category_id = p.category_id JOIN public.order_details od ON p.product_id = od.product_id GROUP BY c.category_name ORDER BY total_revenue DESC",
+          "requires_tables": [
+            "categories",
+            "products",
+            "order_details"
+          ],
+          "description": "Total net revenue attributed to each product category after discounts.",
+          "review_flag": "Assumes standard Northwind schema with order_details table; confirm column names and discount handling with the business team."
+        }
+      ],
+      "business_purpose": "Stores the master list of product categories used to classify all products in the catalog.",
+      "typical_questions": [
+        "What product categories do we sell?",
+        "How many products fall under each category?",
+        "Which category generates the most revenue?"
+      ],
+      "claude_notes": "This appears to be the standard Northwind sample database categories table with exactly 8 rows, which is the complete and expected dataset. Because the table is a static reference/lookup table with no status, date, or tenant columns, no mandatory filters are needed — all rows are always valid. The 'picture' column stores binary image data that is not analytically useful and should be excluded from all reporting queries. The Produce category description ('Dried fruit and bean curd') is notably narrow and may not reflect all products tagged under that category; a business review is recommended if the descriptions are customer-facing.",
+      "review_flags": [
+        "'category_name' looks like a category/enum (values: ['Beverages', 'Condiments', 'Confections', 'Dairy Products', 'Grains/Cereals', 'Meat/Poultry', 'Produce', 'Seafood']). Confirm meanings.",
+        "'description' looks like a category/enum (values: ['Breads, crackers, pasta, and cereal', 'Cheeses', 'Desserts, candies, and sweet breads', 'Dried fruit and bean curd', 'Prepared meats', 'Seaweed and fish', 'Soft drinks, coffees, teas, beers, and ales', 'Sweet and savory sauces, relishes, spreads, and seasonings']). Confirm meanings."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "customer_customer_demo",
+      "schema": "public",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "customers",
+          "joins_to_column": "customer_id",
+          "human_label": "Customer",
+          "business_description": "References the unique identifier of a customer from the customers table, linking this demographic assignment to a specific customer record.",
+          "aliases": [
+            "client",
+            "account",
+            "buyer"
+          ]
+        },
+        {
+          "name": "customer_type_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "customer_demographics",
+          "joins_to_column": "customer_type_id",
+          "human_label": "Demographic Segment",
+          "business_description": "References the demographic classification type from the customer_demographics table, indicating which demographic group or segment the customer has been assigned to.",
+          "aliases": [
+            "segment",
+            "demographic group",
+            "customer category",
+            "customer class"
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "customer_customer_demo",
+          "from_column": "customer_type_id",
+          "to_table": "customer_demographics",
+          "to_column": "customer_type_id"
+        },
+        {
+          "from_table": "customer_customer_demo",
+          "from_column": "customer_id",
+          "to_table": "customers",
+          "to_column": "customer_id"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "customers_per_demographic",
+          "human_terms": [
+            "how many customers are in each demographic group",
+            "demographic segment size"
+          ],
+          "formula": "SELECT customer_type_id, COUNT(DISTINCT customer_id) AS customer_count FROM public.customer_customer_demo GROUP BY customer_type_id",
+          "requires_tables": [
+            "customer_customer_demo"
+          ],
+          "description": "Counts the number of distinct customers assigned to each demographic segment."
+        },
+        {
+          "name": "demographics_per_customer",
+          "human_terms": [
+            "how many demographic groups is each customer in",
+            "customer segment membership count"
+          ],
+          "formula": "SELECT customer_id, COUNT(DISTINCT customer_type_id) AS segment_count FROM public.customer_customer_demo GROUP BY customer_id",
+          "requires_tables": [
+            "customer_customer_demo"
+          ],
+          "description": "Counts how many demographic segments each customer belongs to, helping identify whether customers are assigned to multiple segments.",
+          "review_flag": "Confirm with business team whether a customer belonging to multiple demographic types is expected or indicates a data quality issue."
+        },
+        {
+          "name": "unassigned_customers",
+          "human_terms": [
+            "customers with no demographic segment",
+            "unclassified customers"
+          ],
+          "formula": "SELECT COUNT(*) FROM customers c LEFT JOIN public.customer_customer_demo ccd ON c.customer_id = ccd.customer_id WHERE ccd.customer_id IS NULL",
+          "requires_tables": [
+            "customer_customer_demo",
+            "customers"
+          ],
+          "description": "Identifies customers who have not been assigned to any demographic segment, which may indicate incomplete data."
+        }
+      ],
+      "business_purpose": "Associates customers with their demographic classification segments, serving as a many-to-many bridge between the customers and customer_demographics tables.",
+      "typical_questions": [
+        "Which customers belong to a specific demographic group?",
+        "How many customers are assigned to each demographic type?",
+        "Which demographic segments does a given customer belong to?"
+      ],
+      "claude_notes": "This is a classic many-to-many association/junction table with no surrogate key and no additional attributes — it solely defines relationships. Both columns together likely form a composite primary key. The table follows the Northwind sample database pattern. Because there are no timestamps, auditing columns, or status flags, historical changes to demographic assignments cannot be tracked. A human should verify whether a customer can legitimately belong to multiple demographic types or if each customer should have exactly one demographic assignment, as this affects how queries should be written (e.g., whether joins to this table can inadvertently fan-out rows).",
+      "_reviewed": true
+    },
+    {
+      "name": "customer_demographics",
+      "schema": "public",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "customer_type_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Customer Type ID",
+          "business_description": "A unique identifier for a customer demographic or segment category; likely a primary key or foreign key reference used to link customers to their demographic classification.",
+          "aliases": [
+            "customer segment ID",
+            "customer category code",
+            "segment ID"
+          ],
+          "review_flags": [
+            "[Claude] Stored as character varying — confirm whether values are numeric codes, short codes (e.g. 'B2B', 'VIP'), or surrogate keys; also verify if this is the primary key of this table."
+          ]
+        },
+        {
+          "name": "customer_desc",
+          "data_type": "text",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "is_foreign_key": false,
+          "human_label": "Customer Type Description",
+          "business_description": "A human-readable label or description explaining what a customer demographic type represents (e.g., 'Wholesale Buyer', 'Retail Individual', 'Corporate Account').",
+          "aliases": [
+            "customer segment name",
+            "customer category label",
+            "demographic description",
+            "customer type name"
+          ],
+          "review_flags": [
+            "'customer_desc' looks like a category/enum (values: []). Confirm meanings.",
+            "[Claude] Enum values are empty in the auto-classification — run a DISTINCT query to populate actual values and map them to business-friendly labels. Confirm whether this field is truly finite/enumerable or free-text."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_customer_types",
+          "human_terms": [
+            "how many customer types are there",
+            "number of customer segments",
+            "count of demographic categories"
+          ],
+          "formula": "SELECT COUNT(DISTINCT customer_type_id) FROM public.customer_demographics",
+          "requires_tables": [
+            "customer_demographics"
+          ],
+          "description": "Total number of distinct customer demographic types or segments defined in the system."
+        },
+        {
+          "name": "customer_type_distribution",
+          "human_terms": [
+            "breakdown of customers by type",
+            "how many customers are in each segment",
+            "customer segment breakdown"
+          ],
+          "formula": "SELECT cd.customer_desc, COUNT(c.customer_id) AS customer_count FROM public.customer_demographics cd LEFT JOIN <customers_table> c ON c.customer_type_id = cd.customer_type_id GROUP BY cd.customer_desc ORDER BY customer_count DESC",
+          "requires_tables": [
+            "customer_demographics"
+          ],
+          "description": "Distribution of customers across each demographic type — requires a join to the main customers table.",
+          "review_flag": "Replace <customers_table> with the actual customers or accounts table that references customer_type_id as a foreign key."
+        }
+      ],
+      "business_purpose": "Stores descriptive category types used to classify customers into demographic or business segments.",
+      "typical_questions": [
+        "What customer types or segments do we have defined in the system?",
+        "How many customers belong to each customer type or demographic category?",
+        "What is the description of a given customer type?"
+      ],
+      "claude_notes": "This appears to be a small reference/lookup table that defines customer demographic categories rather than storing individual customer records. Key observations: 1. The table likely has very few rows (typical for a type/category lookup table) — row count should be confirmed. 2. The auto-detected enum for customer_desc is empty, suggesting the distinct values were not sampled; a human reviewer should run SELECT DISTINCT customer_desc FROM public.customer_demographics to populate meaningful labels. 3. There are only two columns, which strongly suggests this is a dimension/reference table meant to be joined to a larger fact or customer table. 4. No obvious foreign key targets are visible here — downstream consumers will need to know which table references customer_type_id. 5. Consider adding a surrogate primary key confirmation check — if customer_type_id is the PK, ensure uniqueness constraints are enforced at the database level.\n",
+      "review_flags": [
+        "'customer_desc' looks like a category/enum (values: []). Confirm meanings."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "customers",
+      "schema": "public",
+      "row_count": 91,
+      "columns": [
+        {
+          "name": "customer_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Customer ID",
+          "business_description": "Short alphanumeric code uniquely identifying each customer (e.g., ALFKI). Appears to be a 5-character business key, likely used as a foreign key in orders and related tables.",
+          "aliases": [
+            "customer code",
+            "client ID",
+            "account code"
+          ],
+          "review_flags": [
+            "[Claude] Confirm whether this is the system primary key or a legacy/external business code — impacts join strategy with other tables."
+          ]
+        },
+        {
+          "name": "company_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Company Name",
+          "business_description": "The registered or trading name of the customer's business.",
+          "aliases": [
+            "business name",
+            "client name",
+            "account name",
+            "organization"
+          ],
+          "review_flags": [
+            "'company_name' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "contact_name",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Contact Name",
+          "business_description": "Full name of the primary person to contact at the customer's company.",
+          "aliases": [
+            "primary contact",
+            "point of contact",
+            "rep name"
+          ],
+          "review_flags": [
+            "'contact_name' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "contact_title",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Accounting Manager": "Manages financial/accounting functions",
+            "Assistant Sales Agent": "Junior sales support role",
+            "Assistant Sales Representative": "Junior sales representative",
+            "Marketing Assistant": "Junior marketing support role",
+            "Marketing Manager": "Leads marketing activities",
+            "Order Administrator": "Manages order processing",
+            "Owner": "Business owner / decision maker",
+            "Owner/Marketing Assistant": "Owner who also handles marketing"
+          },
+          "is_foreign_key": false,
+          "human_label": "Contact Title / Role",
+          "business_description": "Job title or role of the primary contact person at the customer company.",
+          "aliases": [
+            "job title",
+            "role",
+            "position"
+          ],
+          "review_flags": [
+            "'contact_title' looks like a category/enum (values: ['Accounting Manager', 'Assistant Sales Agent', 'Assistant Sales Representative', 'Marketing Assistant', 'Marketing Manager', 'Order Administrator', 'Owner', 'Owner/Marketing Assistant']). Confirm meanings.",
+            "[Claude] ENUM only shows 8 of potentially more values in the full dataset — verify complete list of titles before using for segmentation."
+          ]
+        },
+        {
+          "name": "address",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Street Address",
+          "business_description": "Street-level mailing or billing address for the customer.",
+          "aliases": [
+            "street",
+            "mailing address",
+            "billing address"
+          ],
+          "review_flags": [
+            "'address' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "city",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "City",
+          "business_description": "City where the customer is located.",
+          "aliases": [
+            "town",
+            "municipality"
+          ],
+          "review_flags": [
+            "'city' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "region",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "AK": "Alaska, USA",
+            "BC": "British Columbia, Canada",
+            "CA": "California, USA",
+            "Co. Cork": "County Cork, Ireland",
+            "DF": "Distrito Federal, Mexico",
+            "ID": "Idaho, USA",
+            "Isle of Wight": "Isle of Wight, UK",
+            "Lara": "Lara State, Venezuela"
+          },
+          "is_foreign_key": false,
+          "human_label": "Region / State / Province",
+          "business_description": "Sub-national region, state, or province of the customer. Sparsely populated — many customers (particularly European) have NULL values here.",
+          "aliases": [
+            "state",
+            "province",
+            "territory"
+          ],
+          "review_flags": [
+            "'region' looks like a category/enum (values: ['AK', 'BC', 'CA', 'Co. Cork', 'DF', 'ID', 'Isle of Wight', 'Lara']). Confirm meanings.",
+            "[Claude] High NULL rate expected — sample data shows 'None' for European customers. Do not use this field as a reliable grouping dimension without filtering by country first. ENUM sample may be incomplete."
+          ]
+        },
+        {
+          "name": "postal_code",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Postal / ZIP Code",
+          "business_description": "Postal or ZIP code for the customer's address. Format varies significantly by country (numeric, alphanumeric).",
+          "aliases": [
+            "zip code",
+            "postcode",
+            "zip"
+          ],
+          "review_flags": [
+            "'postal_code' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] Stored as text to accommodate international formats — avoid numeric operations on this field."
+          ]
+        },
+        {
+          "name": "country",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Argentina": "Argentina",
+            "Austria": "Austria",
+            "Belgium": "Belgium",
+            "Brazil": "Brazil",
+            "Canada": "Canada",
+            "Denmark": "Denmark",
+            "Finland": "Finland",
+            "France": "France"
+          },
+          "is_foreign_key": false,
+          "human_label": "Country",
+          "business_description": "Country where the customer is based. Useful for geographic segmentation and international reporting.",
+          "aliases": [
+            "nation",
+            "geography",
+            "market"
+          ],
+          "review_flags": [
+            "'country' looks like a category/enum (values: ['Argentina', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France']). Confirm meanings.",
+            "[Claude] ENUM sample only shows 8 of likely more countries in the full 91-row dataset — extract full distinct list before building country filters or dashboards."
+          ]
+        },
+        {
+          "name": "phone",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Phone Number",
+          "business_description": "Primary phone number for contacting the customer. Format varies by country.",
+          "aliases": [
+            "telephone",
+            "phone",
+            "contact number"
+          ],
+          "review_flags": [
+            "'phone' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] No standardized format — not suitable for automated dialing or parsing without cleansing."
+          ]
+        },
+        {
+          "name": "fax",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Fax Number",
+          "business_description": "Fax number for the customer. Likely legacy data — may be unused in modern operations.",
+          "aliases": [
+            "facsimile"
+          ],
+          "review_flags": [
+            "'fax' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] Fax is a legacy communication channel. Significant NULL rate observed in sample. Confirm with business whether this field is still actively used or can be deprecated."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_customers",
+          "human_terms": [
+            "how many customers do we have",
+            "total customer count",
+            "number of accounts"
+          ],
+          "formula": "COUNT(DISTINCT customer_id)",
+          "requires_tables": [
+            "customers"
+          ],
+          "description": "Total number of unique customer accounts in the system."
+        },
+        {
+          "name": "customers_by_country",
+          "human_terms": [
+            "customers per country",
+            "customer breakdown by country",
+            "which country has the most customers"
+          ],
+          "formula": "COUNT(DISTINCT customer_id) GROUP BY country ORDER BY COUNT(DISTINCT customer_id) DESC",
+          "requires_tables": [
+            "customers"
+          ],
+          "description": "Distribution of customers across countries, useful for geographic market analysis."
+        },
+        {
+          "name": "customers_by_contact_title",
+          "human_terms": [
+            "customer contacts by job title",
+            "how many owners vs managers",
+            "contact role breakdown"
+          ],
+          "formula": "COUNT(DISTINCT customer_id) GROUP BY contact_title ORDER BY COUNT(DISTINCT customer_id) DESC",
+          "requires_tables": [
+            "customers"
+          ],
+          "description": "Breakdown of customers by the job title of their primary contact, useful for understanding who we typically deal with."
+        },
+        {
+          "name": "customers_with_no_fax",
+          "human_terms": [
+            "customers missing fax",
+            "how many customers have no fax number"
+          ],
+          "formula": "COUNT(DISTINCT customer_id) FILTER (WHERE fax IS NULL)",
+          "requires_tables": [
+            "customers"
+          ],
+          "description": "Count of customers who do not have a fax number on record.",
+          "review_flag": "Confirm whether fax completeness is still a business concern."
+        },
+        {
+          "name": "customers_by_city",
+          "human_terms": [
+            "customers per city",
+            "top cities by customer count",
+            "which city has the most customers"
+          ],
+          "formula": "COUNT(DISTINCT customer_id) GROUP BY city ORDER BY COUNT(DISTINCT customer_id) DESC",
+          "requires_tables": [
+            "customers"
+          ],
+          "description": "Number of customers located in each city, useful for regional targeting and logistics planning."
+        }
+      ],
+      "business_purpose": "Stores master records for all customers, including company identity, primary contact details, and geographic location used for order management and business communications.",
+      "typical_questions": [
+        "How many customers do we have in each country?",
+        "Which cities or regions have the most customers?",
+        "Who is the primary contact at a given company?",
+        "What customer titles are most common among our client base?",
+        "Which customers are located in a specific region or country?"
+      ],
+      "claude_notes": "This appears to be the Northwind demo database customers table (classic Microsoft sample dataset), evidenced by recognizable customer IDs (ALFKI, ANATR) and company",
+      "review_flags": [
+        "'company_name' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'contact_name' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'contact_title' looks like a category/enum (values: ['Accounting Manager', 'Assistant Sales Agent', 'Assistant Sales Representative', 'Marketing Assistant', 'Marketing Manager', 'Order Administrator', 'Owner', 'Owner/Marketing Assistant']). Confirm meanings.",
+        "'address' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'city' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'region' looks like a category/enum (values: ['AK', 'BC', 'CA', 'Co. Cork', 'DF', 'ID', 'Isle of Wight', 'Lara']). Confirm meanings.",
+        "'postal_code' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'country' looks like a category/enum (values: ['Argentina', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France']). Confirm meanings.",
+        "'phone' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'fax' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "[Claude] Possible mandatory filter: 'country' — For any regional or market-specific report, country should be explicitly scoped to avoid mixing international business rules, currencies, or compliance requirements.",
+        "[Claude] Possible mandatory filter: 'region' — Region has a high NULL rate (especially for European customers); queries grouping by region should filter out NULLs or handle them explicitly to avoid misleading aggregations."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "employee_territories",
+      "schema": "public",
+      "row_count": 49,
+      "columns": [
+        {
+          "name": "employee_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "employees",
+          "joins_to_column": "employee_id",
+          "human_label": "Employee",
+          "business_description": "References the employee assigned to manage one or more sales territories; links to the employees table for full employee details.",
+          "aliases": [
+            "salesperson",
+            "sales rep",
+            "staff member",
+            "rep ID"
+          ]
+        },
+        {
+          "name": "territory_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "territories",
+          "joins_to_column": "territory_id",
+          "human_label": "Territory",
+          "business_description": "References the geographic or organizational sales territory assigned to the employee; stored as a string (likely a ZIP code or regional code) linking to the territories table.",
+          "aliases": [
+            "region code",
+            "ZIP code",
+            "sales area",
+            "district code"
+          ],
+          "review_flags": [
+            "[Claude] Values appear to be US ZIP codes (e.g. '06897', '19713') — confirm whether all values follow this pattern or if non-ZIP regional codes are also stored."
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "employee_territories",
+          "from_column": "territory_id",
+          "to_table": "territories",
+          "to_column": "territory_id"
+        },
+        {
+          "from_table": "employee_territories",
+          "from_column": "employee_id",
+          "to_table": "employees",
+          "to_column": "employee_id"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "territories_per_employee",
+          "human_terms": [
+            "how many territories does each employee cover",
+            "territory workload per rep"
+          ],
+          "formula": "SELECT employee_id, COUNT(territory_id) AS territory_count FROM public.employee_territories GROUP BY employee_id",
+          "requires_tables": [
+            "employee_territories"
+          ],
+          "description": "Counts the number of territories assigned to each employee, useful for assessing workload balance."
+        },
+        {
+          "name": "employees_per_territory",
+          "human_terms": [
+            "how many reps cover each territory",
+            "territory coverage headcount"
+          ],
+          "formula": "SELECT territory_id, COUNT(employee_id) AS employee_count FROM public.employee_territories GROUP BY territory_id",
+          "requires_tables": [
+            "employee_territories"
+          ],
+          "description": "Counts the number of employees assigned to each territory; territories with zero or more than one employee may warrant review."
+        },
+        {
+          "name": "unassigned_territories",
+          "human_terms": [
+            "territories with no employee",
+            "uncovered territories"
+          ],
+          "formula": "SELECT t.territory_id FROM territories t LEFT JOIN public.employee_territories et ON t.territory_id = et.territory_id WHERE et.employee_id IS NULL",
+          "requires_tables": [
+            "employee_territories",
+            "territories"
+          ],
+          "description": "Identifies territories that currently have no employee assigned.",
+          "review_flag": "Confirm the territories table is the correct source of all known territories."
+        },
+        {
+          "name": "total_territory_assignments",
+          "human_terms": [
+            "total assignments",
+            "total employee-territory pairings"
+          ],
+          "formula": "SELECT COUNT(*) AS total_assignments FROM public.employee_territories",
+          "requires_tables": [
+            "employee_territories"
+          ],
+          "description": "Total number of employee-territory assignment records in the table (49 rows as of last analysis)."
+        }
+      ],
+      "business_purpose": "Maps the many-to-many relationship between employees and the sales territories they are responsible for managing.",
+      "typical_questions": [
+        "Which territories is a given employee responsible for?",
+        "How many territories does each employee manage?",
+        "Which employees cover a specific territory?",
+        "Which territories have no assigned employee?"
+      ],
+      "claude_notes": "This is a pure junction/bridge table with no additional attributes beyond the two foreign keys — it exists solely to model a many-to-many relationship between employees and territories. With only 49 rows and foreign keys to both employees and territories, it will almost always need to be joined to those tables to be meaningful. The territory_id is stored as a character varying rather than an integer, strongly suggesting values are ZIP codes or string-based regional identifiers. No surrogate primary key is visible; the composite (employee_id, territory_id) likely serves as the implicit primary key — worth confirming a unique constraint exists on that pair.",
+      "_reviewed": true
+    },
+    {
+      "name": "employees",
+      "schema": "public",
+      "row_count": 9,
+      "columns": [
+        {
+          "name": "employee_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false
+        },
+        {
+          "name": "last_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Buchanan": "Buchanan",
+            "Callahan": "Callahan",
+            "Davolio": "Davolio",
+            "Dodsworth": "Dodsworth",
+            "Fuller": "Fuller",
+            "King": "King",
+            "Leverling": "Leverling",
+            "Peacock": "Peacock",
+            "Suyama": "Suyama"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'last_name' looks like a category/enum (values: ['Buchanan', 'Callahan', 'Davolio', 'Dodsworth', 'Fuller', 'King', 'Leverling', 'Peacock']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "first_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Andrew": "Andrew",
+            "Anne": "Anne",
+            "Janet": "Janet",
+            "Laura": "Laura",
+            "Margaret": "Margaret",
+            "Michael": "Michael",
+            "Nancy": "Nancy",
+            "Robert": "Robert",
+            "Steven": "Steven"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'first_name' looks like a category/enum (values: ['Andrew', 'Anne', 'Janet', 'Laura', 'Margaret', 'Michael', 'Nancy', 'Robert']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "title",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Inside Sales Coordinator": "Inside Sales Coordinator",
+            "Sales Manager": "Sales Manager",
+            "Sales Representative": "Sales Representative",
+            "Vice President, Sales": "Vice President, Sales"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'title' looks like a category/enum (values: ['Inside Sales Coordinator', 'Sales Manager', 'Sales Representative', 'Vice President, Sales']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "title_of_courtesy",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Dr.": "Dr.",
+            "Mr.": "Mr.",
+            "Mrs.": "Mrs.",
+            "Ms.": "Ms."
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'title_of_courtesy' looks like a category/enum (values: ['Dr.', 'Mr.', 'Mrs.', 'Ms.']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "birth_date",
+          "data_type": "date",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'birth_date' — confirm if fiscal calendar applies (non-standard year start?)"
+          ]
+        },
+        {
+          "name": "hire_date",
+          "data_type": "date",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'hire_date' — confirm if fiscal calendar applies (non-standard year start?)"
+          ]
+        },
+        {
+          "name": "address",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "14 Garrett Hill": "14 Garrett Hill",
+            "4110 Old Redmond Rd.": "4110 Old Redmond Rd.",
+            "4726 - 11th Ave. N.E.": "4726 - 11th Ave. N.E.",
+            "507 - 20th Ave. E.\\nApt. 2A": "507 - 20th Ave. E.\\nApt. 2A",
+            "7 Houndstooth Rd.": "7 Houndstooth Rd.",
+            "722 Moss Bay Blvd.": "722 Moss Bay Blvd.",
+            "908 W. Capital Way": "908 W. Capital Way",
+            "Coventry House\\nMiner Rd.": "Coventry House\\nMiner Rd.",
+            "Edgeham Hollow\\nWinchester Way": "Edgeham Hollow\\nWinchester Way"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'address' looks like a category/enum (values: ['14 Garrett Hill', '4110 Old Redmond Rd.', '4726 - 11th Ave. N.E.', '507 - 20th Ave. E.\\\\nApt. 2A', '7 Houndstooth Rd.', '722 Moss Bay Blvd.', '908 W. Capital Way', 'Coventry House\\\\nMiner Rd.']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "city",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Kirkland": "Kirkland",
+            "London": "London",
+            "Redmond": "Redmond",
+            "Seattle": "Seattle",
+            "Tacoma": "Tacoma"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'city' looks like a category/enum (values: ['Kirkland', 'London', 'Redmond', 'Seattle', 'Tacoma']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "region",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "WA": "WA"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'region' looks like a category/enum (values: ['WA']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "postal_code",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "98033": "98033",
+            "98052": "98052",
+            "98105": "98105",
+            "98122": "98122",
+            "98401": "98401",
+            "EC2 7JR": "EC2 7JR",
+            "RG1 9SP": "RG1 9SP",
+            "SW1 8JR": "SW1 8JR",
+            "WG2 7LT": "WG2 7LT"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'postal_code' looks like a category/enum (values: ['98033', '98052', '98105', '98122', '98401', 'EC2 7JR', 'RG1 9SP', 'SW1 8JR']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "country",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "UK": "UK",
+            "USA": "USA"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'country' looks like a category/enum (values: ['UK', 'USA']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "home_phone",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "(206) 555-1189": "(206) 555-1189",
+            "(206) 555-3412": "(206) 555-3412",
+            "(206) 555-8122": "(206) 555-8122",
+            "(206) 555-9482": "(206) 555-9482",
+            "(206) 555-9857": "(206) 555-9857",
+            "(71) 555-4444": "(71) 555-4444",
+            "(71) 555-4848": "(71) 555-4848",
+            "(71) 555-5598": "(71) 555-5598",
+            "(71) 555-7773": "(71) 555-7773"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'home_phone' looks like a category/enum (values: ['(206) 555-1189', '(206) 555-3412', '(206) 555-8122', '(206) 555-9482', '(206) 555-9857', '(71) 555-4444', '(71) 555-4848', '(71) 555-5598']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "extension",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "428": "428",
+            "452": "452",
+            "465": "465",
+            "2344": "2344",
+            "3355": "3355",
+            "3453": "3453",
+            "3457": "3457",
+            "5176": "5176",
+            "5467": "5467"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'extension' looks like a category/enum (values: ['2344', '3355', '3453', '3457', '428', '452', '465', '5176']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "photo",
+          "data_type": "bytea",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": true,
+          "skip_reason": "Raw bytea — not queryable as-is",
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "groupable": false,
+          "filterable": false,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false
+        },
+        {
+          "name": "notes",
+          "data_type": "text",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Andrew received his BTS commercial in 1974 and a Ph.D. in international marketing from the University of Dallas in 1981.  He is fluent in French and Italian and reads German.  He joined the company as a sales representative, was promoted to sales manager in January 1992 and to vice president of sales in March 1993.  Andrew is a member of the Sales Management Roundtable, the Seattle Chamber of Commerce, and the Pacific Rim Importers Association.": "Andrew received his BTS commercial in 1974 and a Ph.D. in international marketing from the University of Dallas in 1981.  He is fluent in French and Italian and reads German.  He joined the company as a sales representative, was promoted to sales manager in January 1992 and to vice president of sales in March 1993.  Andrew is a member of the Sales Management Roundtable, the Seattle Chamber of Commerce, and the Pacific Rim Importers Association.",
+            "Anne has a BA degree in English from St. Lawrence College.  She is fluent in French and German.": "Anne has a BA degree in English from St. Lawrence College.  She is fluent in French and German.",
+            "Education includes a BA in psychology from Colorado State University in 1970.  She also completed The Art of the Cold Call.  Nancy is a member of Toastmasters International.": "Education includes a BA in psychology from Colorado State University in 1970.  She also completed The Art of the Cold Call.  Nancy is a member of Toastmasters International.",
+            "Janet has a BS degree in chemistry from Boston College (1984).  She has also completed a certificate program in food retailing management.  Janet was hired as a sales associate in 1991 and promoted to sales representative in February 1992.": "Janet has a BS degree in chemistry from Boston College (1984).  She has also completed a certificate program in food retailing management.  Janet was hired as a sales associate in 1991 and promoted to sales representative in February 1992.",
+            "Laura received a BA in psychology from the University of Washington.  She has also completed a course in business French.  She reads and writes French.": "Laura received a BA in psychology from the University of Washington.  She has also completed a course in business French.  She reads and writes French.",
+            "Margaret holds a BA in English literature from Concordia College (1958) and an MA from the American Institute of Culinary Arts (1966).  She was assigned to the London office temporarily from July through November 1992.": "Margaret holds a BA in English literature from Concordia College (1958) and an MA from the American Institute of Culinary Arts (1966).  She was assigned to the London office temporarily from July through November 1992.",
+            "Michael is a graduate of Sussex University (MA, economics, 1983) and the University of California at Los Angeles (MBA, marketing, 1986).  He has also taken the courses Multi-Cultural Selling and Time Management for the Sales Professional.  He is fluent in Japanese and can read and write French, Portuguese, and Spanish.": "Michael is a graduate of Sussex University (MA, economics, 1983) and the University of California at Los Angeles (MBA, marketing, 1986).  He has also taken the courses Multi-Cultural Selling and Time Management for the Sales Professional.  He is fluent in Japanese and can read and write French, Portuguese, and Spanish.",
+            "Robert King served in the Peace Corps and traveled extensively before completing his degree in English at the University of Michigan in 1992, the year he joined the company.  After completing a course entitled Selling in Europe, he was transferred to the London office in March 1993.": "Robert King served in the Peace Corps and traveled extensively before completing his degree in English at the University of Michigan in 1992, the year he joined the company.  After completing a course entitled Selling in Europe, he was transferred to the London office in March 1993.",
+            "Steven Buchanan graduated from St. Andrews University, Scotland, with a BSC degree in 1976.  Upon joining the company as a sales representative in 1992, he spent 6 months in an orientation program at the Seattle office and then returned to his permanent post in London.  He was promoted to sales manager in March 1993.  Mr. Buchanan has completed the courses Successful Telemarketing and International Sales Management.  He is fluent in French.": "Steven Buchanan graduated from St. Andrews University, Scotland, with a BSC degree in 1976.  Upon joining the company as a sales representative in 1992, he spent 6 months in an orientation program at the Seattle office and then returned to his permanent post in London.  He was promoted to sales manager in March 1993.  Mr. Buchanan has completed the courses Successful Telemarketing and International Sales Management.  He is fluent in French."
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'notes' looks like a category/enum (values: ['Andrew received his BTS commercial in 1974 and a Ph.D. in international marketing from the University of Dallas in 1981.  He is fluent in French and Italian and reads German.  He joined the company as a sales representative, was promoted to sales manager in January 1992 and to vice president of sales in March 1993.  Andrew is a member of the Sales Management Roundtable, the Seattle Chamber of Commerce, and the Pacific Rim Importers Association.', 'Anne has a BA degree in English from St. Lawrence College.  She is fluent in French and German.', 'Education includes a BA in psychology from Colorado State University in 1970.  She also completed The Art of the Cold Call.  Nancy is a member of Toastmasters International.', 'Janet has a BS degree in chemistry from Boston College (1984).  She has also completed a certificate program in food retailing management.  Janet was hired as a sales associate in 1991 and promoted to sales representative in February 1992.', 'Laura received a BA in psychology from the University of Washington.  She has also completed a course in business French.  She reads and writes French.', 'Margaret holds a BA in English literature from Concordia College (1958) and an MA from the American Institute of Culinary Arts (1966).  She was assigned to the London office temporarily from July through November 1992.', 'Michael is a graduate of Sussex University (MA, economics, 1983) and the University of California at Los Angeles (MBA, marketing, 1986).  He has also taken the courses Multi-Cultural Selling and Time Management for the Sales Professional.  He is fluent in Japanese and can read and write French, Portuguese, and Spanish.', 'Robert King served in the Peace Corps and traveled extensively before completing his degree in English at the University of Michigan in 1992, the year he joined the company.  After completing a course entitled Selling in Europe, he was transferred to the London office in March 1993.']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "reports_to",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "employees",
+          "joins_to_column": "employee_id"
+        },
+        {
+          "name": "photo_path",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "http://accweb/emmployees/buchanan.bmp": "http://accweb/emmployees/buchanan.bmp",
+            "http://accweb/emmployees/davolio.bmp": "http://accweb/emmployees/davolio.bmp",
+            "http://accweb/emmployees/fuller.bmp": "http://accweb/emmployees/fuller.bmp",
+            "http://accweb/emmployees/leverling.bmp": "http://accweb/emmployees/leverling.bmp",
+            "http://accweb/emmployees/peacock.bmp": "http://accweb/emmployees/peacock.bmp"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'photo_path' looks like a category/enum (values: ['http://accweb/emmployees/buchanan.bmp', 'http://accweb/emmployees/davolio.bmp', 'http://accweb/emmployees/fuller.bmp', 'http://accweb/emmployees/leverling.bmp', 'http://accweb/emmployees/peacock.bmp']). Confirm meanings."
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "employees",
+          "from_column": "reports_to",
+          "to_table": "employees",
+          "to_column": "employee_id"
+        }
+      ],
+      "review_flags": [
+        "'last_name' looks like a category/enum (values: ['Buchanan', 'Callahan', 'Davolio', 'Dodsworth', 'Fuller', 'King', 'Leverling', 'Peacock']). Confirm meanings.",
+        "'first_name' looks like a category/enum (values: ['Andrew', 'Anne', 'Janet', 'Laura', 'Margaret', 'Michael', 'Nancy', 'Robert']). Confirm meanings.",
+        "'title' looks like a category/enum (values: ['Inside Sales Coordinator', 'Sales Manager', 'Sales Representative', 'Vice President, Sales']). Confirm meanings.",
+        "'title_of_courtesy' looks like a category/enum (values: ['Dr.', 'Mr.', 'Mrs.', 'Ms.']). Confirm meanings.",
+        "'birth_date' — confirm if fiscal calendar applies (non-standard year start?)",
+        "'hire_date' — confirm if fiscal calendar applies (non-standard year start?)",
+        "'address' looks like a category/enum (values: ['14 Garrett Hill', '4110 Old Redmond Rd.', '4726 - 11th Ave. N.E.', '507 - 20th Ave. E.\\\\nApt. 2A', '7 Houndstooth Rd.', '722 Moss Bay Blvd.', '908 W. Capital Way', 'Coventry House\\\\nMiner Rd.']). Confirm meanings.",
+        "'city' looks like a category/enum (values: ['Kirkland', 'London', 'Redmond', 'Seattle', 'Tacoma']). Confirm meanings.",
+        "'region' looks like a category/enum (values: ['WA']). Confirm meanings.",
+        "'postal_code' looks like a category/enum (values: ['98033', '98052', '98105', '98122', '98401', 'EC2 7JR', 'RG1 9SP', 'SW1 8JR']). Confirm meanings.",
+        "'country' looks like a category/enum (values: ['UK', 'USA']). Confirm meanings.",
+        "'home_phone' looks like a category/enum (values: ['(206) 555-1189', '(206) 555-3412', '(206) 555-8122', '(206) 555-9482', '(206) 555-9857', '(71) 555-4444', '(71) 555-4848', '(71) 555-5598']). Confirm meanings.",
+        "'extension' looks like a category/enum (values: ['2344', '3355', '3453', '3457', '428', '452', '465', '5176']). Confirm meanings.",
+        "'notes' looks like a category/enum (values: ['Andrew received his BTS commercial in 1974 and a Ph.D. in international marketing from the University of Dallas in 1981.  He is fluent in French and Italian and reads German.  He joined the company as a sales representative, was promoted to sales manager in January 1992 and to vice president of sales in March 1993.  Andrew is a member of the Sales Management Roundtable, the Seattle Chamber of Commerce, and the Pacific Rim Importers Association.', 'Anne has a BA degree in English from St. Lawrence College.  She is fluent in French and German.', 'Education includes a BA in psychology from Colorado State University in 1970.  She also completed The Art of the Cold Call.  Nancy is a member of Toastmasters International.', 'Janet has a BS degree in chemistry from Boston College (1984).  She has also completed a certificate program in food retailing management.  Janet was hired as a sales associate in 1991 and promoted to sales representative in February 1992.', 'Laura received a BA in psychology from the University of Washington.  She has also completed a course in business French.  She reads and writes French.', 'Margaret holds a BA in English literature from Concordia College (1958) and an MA from the American Institute of Culinary Arts (1966).  She was assigned to the London office temporarily from July through November 1992.', 'Michael is a graduate of Sussex University (MA, economics, 1983) and the University of California at Los Angeles (MBA, marketing, 1986).  He has also taken the courses Multi-Cultural Selling and Time Management for the Sales Professional.  He is fluent in Japanese and can read and write French, Portuguese, and Spanish.', 'Robert King served in the Peace Corps and traveled extensively before completing his degree in English at the University of Michigan in 1992, the year he joined the company.  After completing a course entitled Selling in Europe, he was transferred to the London office in March 1993.']). Confirm meanings.",
+        "'photo_path' looks like a category/enum (values: ['http://accweb/emmployees/buchanan.bmp', 'http://accweb/emmployees/davolio.bmp', 'http://accweb/emmployees/fuller.bmp', 'http://accweb/emmployees/leverling.bmp', 'http://accweb/emmployees/peacock.bmp']). Confirm meanings.",
+        "[Claude enrichment failed: while scanning a quoted scalar\n  in \"<unicode string>\", line 208, column 9:\n          - \"\n            ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 208, column 10:\n          - \"\n             ^]"
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "order_details",
+      "schema": "public",
+      "row_count": 2155,
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "orders",
+          "joins_to_column": "order_id",
+          "human_label": "Order ID",
+          "business_description": "Foreign key linking this line item to its parent order in the orders table.",
+          "aliases": [
+            "order number",
+            "order reference"
+          ]
+        },
+        {
+          "name": "product_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "products",
+          "joins_to_column": "product_id",
+          "human_label": "Product ID",
+          "business_description": "Foreign key identifying which product was included in this order line.",
+          "aliases": [
+            "item ID",
+            "SKU",
+            "product number"
+          ]
+        },
+        {
+          "name": "unit_price",
+          "data_type": "real",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "10",
+            "max": "99",
+            "avg": 26.22
+          },
+          "human_label": "Unit Price",
+          "business_description": "The price per unit of the product at the time the order was placed. This may differ from the current catalog price.",
+          "aliases": [
+            "price",
+            "selling price",
+            "line price"
+          ],
+          "review_flags": [
+            "[Claude] Confirm whether this is the pre-discount or post-discount unit price; sample data shows discount as a separate column, suggesting this is the pre-discount price."
+          ],
+          "sql_type": "NUMERIC",
+          "cast_hint": "Cast to NUMERIC before arithmetic to ensure ROUND(numeric, integer) signature is matched"
+        },
+        {
+          "name": "quantity",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "1",
+            "max": "91",
+            "avg": 23.81
+          },
+          "human_label": "Quantity Ordered",
+          "business_description": "The number of units of the product ordered on this line item.",
+          "aliases": [
+            "units ordered",
+            "qty",
+            "amount ordered"
+          ]
+        },
+        {
+          "name": "discount",
+          "data_type": "real",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "0": "No Discount",
+            "0.01": "1% Discount",
+            "0.02": "2% Discount",
+            "0.03": "3% Discount",
+            "0.04": "4% Discount",
+            "0.05": "5% Discount",
+            "0.06": "6% Discount",
+            "0.1": "10% Discount"
+          },
+          "is_foreign_key": false,
+          "human_label": "Discount Rate",
+          "business_description": "Fractional discount applied to the unit price for this line item (e.g., 0.05 = 5% off). A value of 0 means no discount was applied.",
+          "aliases": [
+            "discount rate",
+            "discount percentage",
+            "markdown"
+          ],
+          "review_flags": [
+            "'discount' looks like an enum (only 11 distinct values: ['0', '0.01', '0.02', '0.03', '0.04', '0.05', '0.06', '0.1']). Please label each value.",
+            "[Claude] The enum values are sparse and irregular (e.g., jumps from 0.06 to 0.1). Confirm with the business team whether these represent a fixed discount tier policy or if other values are possible but simply absent from the current dataset."
+          ],
+          "sql_type": "NUMERIC",
+          "cast_hint": "Cast to NUMERIC before arithmetic to ensure ROUND(numeric, integer) signature is matched"
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "order_details",
+          "from_column": "product_id",
+          "to_table": "products",
+          "to_column": "product_id"
+        },
+        {
+          "from_table": "order_details",
+          "from_column": "order_id",
+          "to_table": "orders",
+          "to_column": "order_id"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "gross_line_revenue",
+          "human_terms": [
+            "total revenue",
+            "gross sales",
+            "total sales value"
+          ],
+          "formula": "SUM(unit_price * quantity)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Total revenue before discounts across all order line items."
+        },
+        {
+          "name": "net_line_revenue",
+          "human_terms": [
+            "net revenue",
+            "net sales",
+            "revenue after discount"
+          ],
+          "formula": "SUM(unit_price * quantity * (1 - discount))",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Total revenue after applying line-item discounts."
+        },
+        {
+          "name": "total_discount_amount",
+          "human_terms": [
+            "total discount given",
+            "discount value",
+            "markdowns"
+          ],
+          "formula": "SUM(unit_price * quantity * discount)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Total monetary value of all discounts applied across order lines."
+        },
+        {
+          "name": "average_discount_rate",
+          "human_terms": [
+            "average discount",
+            "typical markdown"
+          ],
+          "formula": "AVG(discount)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Average discount rate applied across all order line items."
+        },
+        {
+          "name": "total_units_sold",
+          "human_terms": [
+            "units sold",
+            "total quantity sold",
+            "volume sold"
+          ],
+          "formula": "SUM(quantity)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Total number of product units sold across all order lines."
+        },
+        {
+          "name": "average_order_value",
+          "human_terms": [
+            "AOV",
+            "average order size",
+            "average basket value"
+          ],
+          "formula": "SUM(unit_price * quantity * (1 - discount)) / COUNT(DISTINCT order_id)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Average net revenue per order."
+        },
+        {
+          "name": "revenue_by_product",
+          "human_terms": [
+            "product revenue",
+            "sales by product",
+            "top selling products"
+          ],
+          "formula": "SUM(unit_price * quantity * (1 - discount)) GROUP BY product_id",
+          "requires_tables": [
+            "order_details",
+            "products"
+          ],
+          "description": "Net revenue broken down by product, useful for identifying top performers."
+        },
+        {
+          "name": "discount_penetration_rate",
+          "human_terms": [
+            "how often discounts are applied",
+            "percentage of discounted lines"
+          ],
+          "formula": "SUM(CASE WHEN discount > 0 THEN 1 ELSE 0 END) * 1.0 / COUNT(*)",
+          "requires_tables": [
+            "order_details"
+          ],
+          "description": "Proportion of order lines that had any discount applied."
+        },
+        {
+          "name": "revenue_by_employee",
+          "human_terms": [
+            "employee revenue",
+            "sales by employee",
+            "top selling employees"
+          ],
+          "formula": "SUM(order_details.unit_price * order_details.quantity * (1 - order_details.discount))",
+          "requires_tables": [
+            "order_details",
+            "orders",
+            "employees"
+          ],
+          "description": "Net revenue broken down by employee. Joins order_details → orders → employees. Use order_date for time filtering (e.g. this year). Discount is a fraction (0.0–1.0).",
+          "group_by": [
+            "employees.employee_id",
+            "employees.first_name",
+            "employees.last_name"
+          ],
+          "filter_dimensions": [
+            "order_date"
+          ]
+        },
+        {
+          "name": "net_revenue",
+          "formula": "SUM(order_details.unit_price * order_details.quantity * (1 - order_details.discount))"
+        },
+        {
+          "name": "line_revenue",
+          "formula": "CAST(unit_price AS NUMERIC) * quantity * (1 - CAST(discount AS NUMERIC))"
+        }
+      ],
+      "business_purpose": "Stores the line-item details of each customer order, capturing which products were ordered, at what price, in what quantity, and with any discount applied.",
+      "typical_questions": [
+        "What is the total revenue generated by each product?",
+        "Which orders had the highest total value?",
+        "What is the average discount given across all orders?",
+        "How many units of each product have been sold?",
+        "Which products are most frequently ordered together?"
+      ],
+      "claude_notes": "This is a classic order line-item (bridge/fact) table forming the many-to-many relationship between orders and products. The composite primary key is implicitly (order_id, product_id).  Note that unit_price is stored at the time of order rather than referencing the current products.unit_price — this is intentional for historical accuracy and should be communicated to analysts who might naively join to products for pricing. With only 2,155 rows, this dataset appears relatively small (likely a sample or demo dataset such as Northwind). The discount column's irregular enum values (missing 0.07, 0.08, 0.09) warrant confirmation on whether this is a data quality issue or a deliberate pricing policy. Calculated net revenue (unit_price * quantity * (1 - discount)) is the most business-relevant monetary metric and is not stored as a column — analysts should be guided to compute it consistently.\n",
+      "review_flags": [
+        "'discount' looks like an enum (only 11 distinct values: ['0', '0.01', '0.02', '0.03', '0.04', '0.05', '0.06', '0.1']). Please label each value.",
+        "[Claude] Possible mandatory filter: 'order_id' — This table is a line-item fact table; most analyses should be scoped to specific orders or joined to the orders table to filter by date range, customer, or region to avoid full-table aggregations."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "orders",
+      "schema": "public",
+      "row_count": 830,
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false
+        },
+        {
+          "name": "customer_id",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "customers",
+          "joins_to_column": "customer_id"
+        },
+        {
+          "name": "employee_id",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "employees",
+          "joins_to_column": "employee_id"
+        },
+        {
+          "name": "order_date",
+          "data_type": "date",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'order_date' — confirm if fiscal calendar applies (non-standard year start?)"
+          ]
+        },
+        {
+          "name": "required_date",
+          "data_type": "date",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'required_date' — confirm if fiscal calendar applies (non-standard year start?)"
+          ]
+        },
+        {
+          "name": "shipped_date",
+          "data_type": "date",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'shipped_date' — confirm if fiscal calendar applies (non-standard year start?)"
+          ]
+        },
+        {
+          "name": "ship_via",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "shippers",
+          "joins_to_column": "shipper_id"
+        },
+        {
+          "name": "freight",
+          "data_type": "real",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "0.02",
+            "max": "99.23",
+            "avg": 78.24
+          }
+        },
+        {
+          "name": "ship_name",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "LOW",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_name' — medium cardinality text. Manual review needed to classify."
+          ]
+        },
+        {
+          "name": "ship_address",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "LOW",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_address' — medium cardinality text. Manual review needed to classify."
+          ]
+        },
+        {
+          "name": "ship_city",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "LOW",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_city' — medium cardinality text. Manual review needed to classify."
+          ]
+        },
+        {
+          "name": "ship_region",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "AK": "AK",
+            "BC": "BC",
+            "CA": "CA",
+            "Co. Cork": "Co. Cork",
+            "DF": "DF",
+            "Essex": "Essex",
+            "ID": "ID",
+            "Isle of Wight": "Isle of Wight",
+            "Lara": "Lara",
+            "MT": "MT",
+            "NM": "NM",
+            "Nueva Esparta": "Nueva Esparta",
+            "OR": "OR",
+            "Québec": "Québec",
+            "RJ": "RJ",
+            "SP": "SP",
+            "Táchira": "Táchira",
+            "WA": "WA",
+            "WY": "WY"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_region' looks like a category/enum (values: ['AK', 'BC', 'CA', 'Co. Cork', 'DF', 'Essex', 'ID', 'Isle of Wight']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "ship_postal_code",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "LOW",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_postal_code' — medium cardinality text. Manual review needed to classify."
+          ]
+        },
+        {
+          "name": "ship_country",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Argentina": "Argentina",
+            "Austria": "Austria",
+            "Belgium": "Belgium",
+            "Brazil": "Brazil",
+            "Canada": "Canada",
+            "Denmark": "Denmark",
+            "Finland": "Finland",
+            "France": "France",
+            "Germany": "Germany",
+            "Ireland": "Ireland",
+            "Italy": "Italy",
+            "Mexico": "Mexico",
+            "Norway": "Norway",
+            "Poland": "Poland",
+            "Portugal": "Portugal",
+            "Spain": "Spain",
+            "Sweden": "Sweden",
+            "Switzerland": "Switzerland",
+            "UK": "UK",
+            "USA": "USA"
+          },
+          "is_foreign_key": false,
+          "review_flags": [
+            "'ship_country' looks like a category/enum (values: ['Argentina', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France']). Confirm meanings."
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "orders",
+          "from_column": "customer_id",
+          "to_table": "customers",
+          "to_column": "customer_id"
+        },
+        {
+          "from_table": "orders",
+          "from_column": "employee_id",
+          "to_table": "employees",
+          "to_column": "employee_id"
+        },
+        {
+          "from_table": "orders",
+          "from_column": "ship_via",
+          "to_table": "shippers",
+          "to_column": "shipper_id"
+        }
+      ],
+      "review_flags": [
+        "'order_date' — confirm if fiscal calendar applies (non-standard year start?)",
+        "'required_date' — confirm if fiscal calendar applies (non-standard year start?)",
+        "'shipped_date' — confirm if fiscal calendar applies (non-standard year start?)",
+        "'ship_name' — medium cardinality text. Manual review needed to classify.",
+        "'ship_address' — medium cardinality text. Manual review needed to classify.",
+        "'ship_city' — medium cardinality text. Manual review needed to classify.",
+        "'ship_region' looks like a category/enum (values: ['AK', 'BC', 'CA', 'Co. Cork', 'DF', 'Essex', 'ID', 'Isle of Wight']). Confirm meanings.",
+        "'ship_postal_code' — medium cardinality text. Manual review needed to classify.",
+        "'ship_country' looks like a category/enum (values: ['Argentina', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France']). Confirm meanings.",
+        "[Claude enrichment failed: while scanning a quoted scalar\n  in \"<unicode string>\", line 210, column 18:\n        description: \"Proportion of shipped orders th ... \n                     ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 210, column 64:\n     ...  shipped orders that were dispat\n                                         ^]"
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "products",
+      "schema": "public",
+      "row_count": 77,
+      "columns": [
+        {
+          "name": "product_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Product ID",
+          "business_description": "Unique numeric identifier for each product in the catalog.",
+          "aliases": [
+            "product number",
+            "item ID"
+          ]
+        },
+        {
+          "name": "product_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Product Name",
+          "business_description": "The commercial name of the product as sold to customers.",
+          "aliases": [
+            "item name",
+            "product title",
+            "SKU name"
+          ],
+          "review_flags": [
+            "'product_name' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "supplier_id",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "suppliers",
+          "joins_to_column": "supplier_id",
+          "human_label": "Supplier",
+          "business_description": "Foreign key reference to the supplier who provides this product. Join to the suppliers table for supplier name and details.",
+          "aliases": [
+            "vendor",
+            "manufacturer",
+            "source"
+          ]
+        },
+        {
+          "name": "category_id",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "categories",
+          "joins_to_column": "category_id",
+          "human_label": "Category",
+          "business_description": "Foreign key reference to the product category (e.g., Beverages, Condiments). Join to the categories table for category name and description.",
+          "aliases": [
+            "product type",
+            "department",
+            "product group"
+          ]
+        },
+        {
+          "name": "quantity_per_unit",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Package Size",
+          "business_description": "Describes the packaging format and quantity per sellable unit (e.g., '24 - 12 oz bottles', '10 boxes x 30 bags'). This is a free-text field, not a numeric quantity.",
+          "aliases": [
+            "pack size",
+            "unit description",
+            "packaging"
+          ],
+          "review_flags": [
+            "'quantity_per_unit' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] Free-text field with inconsistent formatting — not suitable for numeric aggregation. Parsing may be needed if pack-size analysis is required."
+          ]
+        },
+        {
+          "name": "unit_price",
+          "data_type": "real",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "10",
+            "max": "97",
+            "avg": 28.83
+          },
+          "human_label": "Unit Price",
+          "business_description": "The list price charged per unit of the product, in the local currency.",
+          "aliases": [
+            "price",
+            "list price",
+            "selling price",
+            "cost per unit"
+          ],
+          "review_flags": [
+            "[Claude] Stored as a real (floating-point) type which can cause rounding issues in financial calculations — consider casting to numeric/decimal for precise monetary reporting."
+          ]
+        },
+        {
+          "name": "units_in_stock",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "0",
+            "max": "95",
+            "avg": 40.51
+          },
+          "human_label": "Units In Stock",
+          "business_description": "Current quantity of units physically available in inventory.",
+          "aliases": [
+            "stock level",
+            "on-hand quantity",
+            "inventory count",
+            "available stock"
+          ]
+        },
+        {
+          "name": "units_on_order",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": true,
+          "time_grains": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Units On Order",
+          "business_description": "Quantity of units currently ordered from the supplier but not yet received into inventory.",
+          "aliases": [
+            "pending order quantity",
+            "incoming stock",
+            "on order"
+          ],
+          "review_flags": [
+            "'units_on_order' — confirm if fiscal calendar applies (non-standard year start?)",
+            "[Claude] Auto-classified as TIME — this is incorrect. This column is a quantity, not a date or time value. The TIME classification should be removed."
+          ]
+        },
+        {
+          "name": "reorder_level",
+          "data_type": "smallint",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "0",
+            "max": "5",
+            "avg": 12.47
+          },
+          "human_label": "Reorder Level",
+          "business_description": "The minimum stock threshold that triggers a reorder. When units_in_stock falls at or below this value, the product should be replenished.",
+          "aliases": [
+            "reorder point",
+            "minimum stock level",
+            "safety stock threshold"
+          ]
+        },
+        {
+          "name": "discontinued",
+          "data_type": "integer",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": false,
+          "aggregatable": [
+            "SUM",
+            "AVG",
+            "MIN",
+            "MAX",
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "value_range": {
+            "min": "0",
+            "max": "1",
+            "avg": 0.13
+          },
+          "human_label": "Discontinued",
+          "business_description": "Flag indicating whether the product is still actively sold. Based on sample data, 1 appears to mean discontinued and 0 means active — but this should be confirmed.",
+          "aliases": [
+            "active status",
+            "product status",
+            "is discontinued"
+          ],
+          "review_flags": [
+            "[Claude] Sample data shows Chai (a well-known product) marked as discontinued (1) — verify the enum direction with the business team. It is possible 0=discontinued and 1=active, which would be the reverse of the label above."
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "products",
+          "from_column": "category_id",
+          "to_table": "categories",
+          "to_column": "category_id"
+        },
+        {
+          "from_table": "products",
+          "from_column": "supplier_id",
+          "to_table": "suppliers",
+          "to_column": "supplier_id"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_inventory_value",
+          "human_terms": [
+            "total stock value",
+            "inventory worth",
+            "value of goods on hand"
+          ],
+          "formula": "SUM(unit_price * units_in_stock)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Total monetary value of all units currently held in stock, calculated as price times quantity for each product.",
+          "review_flag": "Assumes unit_price is the cost basis; confirm whether this should use cost price or selling price."
+        },
+        {
+          "name": "products_below_reorder_level",
+          "human_terms": [
+            "products needing reorder",
+            "low stock items",
+            "items to restock"
+          ],
+          "formula": "COUNT(*) FILTER (WHERE units_in_stock <= reorder_level AND discontinued = 0)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Number of active products whose current stock has fallen to or below their defined reorder threshold."
+        },
+        {
+          "name": "active_product_count",
+          "human_terms": [
+            "number of active products",
+            "live products",
+            "products currently sold"
+          ],
+          "formula": "COUNT(*) FILTER (WHERE discontinued = 0)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Total count of products that have not been discontinued.",
+          "review_flag": "Confirm the enum direction for the discontinued column before using this metric."
+        },
+        {
+          "name": "average_unit_price",
+          "human_terms": [
+            "average product price",
+            "mean selling price"
+          ],
+          "formula": "AVG(unit_price)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Average list price across all products, optionally filtered by category or supplier."
+        },
+        {
+          "name": "total_units_on_backorder",
+          "human_terms": [
+            "total units on order",
+            "incoming inventory",
+            "stock on the way"
+          ],
+          "formula": "SUM(units_on_order)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Total number of units currently ordered from suppliers and awaiting delivery."
+        },
+        {
+          "name": "discontinued_product_stock_value",
+          "human_terms": [
+            "value of discontinued inventory",
+            "stranded stock value",
+            "obsolete inventory worth"
+          ],
+          "formula": "SUM(unit_price * units_in_stock) FILTER (WHERE discontinued = 1)",
+          "requires_tables": [
+            "products"
+          ],
+          "description": "Total value of inventory still held for products that have been discontinued, highlighting potential write-off risk.",
+          "review_flag": "Confirm discontinued enum direction; also confirm whether this should be valued at cost or selling price."
+        }
+      ],
+      "business_purpose": "Stores the product catalog including pricing, inventory levels, supplier and category associations, and discontinuation status for all items sold by the business.",
+      "typical_questions": [
+        "Which products are currently in stock and need to be reordered?",
+        "What is the average unit price by product category?",
+        "Which products are discontinued and how many units remain in stock?",
+        "Which suppliers provide the most products?",
+        "What is the total inventory value currently on hand?"
+      ],
+      "claude_notes": "1. ENUM DIRECTION RISK: The 'discontinued' column values in the sample data are suspicious — Chai and Chang, which are well-known Northwind database products, are marked with discontinued = 1. In the classic Northwind schema, 1 typically means true/discontinued. However, analysts should confirm this with the business team before building KPIs on it.\n2. FLOATING POINT: unit_price is stored as 'real' (float4). For financial reporting, it is best practice to CAST to NUMERIC in queries to avoid floating-point precision errors.\n3. TIME MISCLASSIFICATION: units_on_order has been auto-classified as TIME, which is incorrect. It is an integer quantity column.\n4. NORTHWIND SIGNATURE: The schema, column names, and sample data are consistent with the classic Northwind sample database. If this is indeed Northwind, the full dataset has 77 products, 8 categories, and 29 suppliers — useful context for expected JOIN cardinalities.\n5. INVENTORY COMPLETENESS: Several products show 0 units",
+      "review_flags": [
+        "'product_name' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'quantity_per_unit' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'units_on_order' — confirm if fiscal calendar applies (non-standard year start?)",
+        "[Claude] Possible mandatory filter: 'discontinued' — Most business analyses (pricing, inventory, reorder) should focus on active products only. Including discontinued products without an explicit filter will inflate counts and values and skew averages. Always filter WHERE discontinued = 0 unless the analysis specifically concerns discontinued items."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "region",
+      "schema": "public",
+      "row_count": 4,
+      "columns": [
+        {
+          "name": "region_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Region ID",
+          "business_description": "Numeric primary key uniquely identifying each geographic region.",
+          "aliases": [
+            "region key",
+            "region code",
+            "region number"
+          ]
+        },
+        {
+          "name": "region_description",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Eastern": "Eastern region of the sales territory",
+            "Western": "Western region of the sales territory",
+            "Northern": "Northern region of the sales territory",
+            "Southern": "Southern region of the sales territory"
+          },
+          "is_foreign_key": false,
+          "human_label": "Region Name",
+          "business_description": "Human-readable name of the geographic region, representing a cardinal directional division of the sales territory.",
+          "aliases": [
+            "region name",
+            "region label",
+            "territory area"
+          ],
+          "review_flags": [
+            "'region_description' looks like a category/enum (values: ['Eastern', 'Northern', 'Southern', 'Western']). Confirm meanings."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_regions",
+          "human_terms": [
+            "how many regions are there",
+            "number of regions",
+            "region count"
+          ],
+          "formula": "SELECT COUNT(*) FROM public.region",
+          "requires_tables": [
+            "region"
+          ],
+          "description": "Total number of defined geographic regions in the system."
+        },
+        {
+          "name": "regions_list",
+          "human_terms": [
+            "list all regions",
+            "show available regions",
+            "what regions exist"
+          ],
+          "formula": "SELECT region_id, region_description FROM public.region ORDER BY region_id",
+          "requires_tables": [
+            "region"
+          ],
+          "description": "Full enumeration of all regions, useful as a reference or for populating filter dropdowns."
+        }
+      ],
+      "business_purpose": "Stores the four geographic regions used to classify territories, employees, and sales activity across the organization.",
+      "typical_questions": [
+        "How does sales performance compare across regions?",
+        "Which region has the most customers or orders?",
+        "How many employees or territories are assigned to each region?"
+      ],
+      "claude_notes": "This is a small, static reference/lookup table with only 4 rows representing the four cardinal directions. It is unlikely to grow or change frequently and is almost certainly a foreign key target for other tables such as territories or employees. No mandatory filters are needed given its role as a dimension table. The region_id values (1–4) appear to have no inherent directional ordering, so sorting by region_description alphabetically may be more intuitive for end users. Confirm with the business team whether any regions are inactive or have been retired, as the table contains no status or effective-date columns.",
+      "review_flags": [
+        "'region_description' looks like a category/enum (values: ['Eastern', 'Northern', 'Southern', 'Western']). Confirm meanings."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "shippers",
+      "schema": "public",
+      "row_count": 6,
+      "columns": [
+        {
+          "name": "shipper_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Shipper ID",
+          "business_description": "Unique numeric identifier assigned to each shipping carrier.",
+          "aliases": [
+            "carrier ID",
+            "shipping company ID"
+          ]
+        },
+        {
+          "name": "company_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Alliance Shippers": "Alliance Shippers – regional carrier",
+            "DHL": "DHL – international express carrier",
+            "Federal Shipping": "Federal Shipping – domestic carrier",
+            "Speedy Express": "Speedy Express – domestic express carrier",
+            "United Package": "United Package – general parcel carrier",
+            "UPS": "UPS – United Parcel Service, major national carrier"
+          },
+          "is_foreign_key": false,
+          "human_label": "Shipping Company",
+          "business_description": "The name of the shipping carrier or logistics partner used to deliver orders.",
+          "aliases": [
+            "carrier",
+            "shipper",
+            "shipping provider",
+            "courier"
+          ],
+          "review_flags": [
+            "'company_name' looks like a category/enum (values: ['Alliance Shippers', 'DHL', 'Federal Shipping', 'Speedy Express', 'United Package', 'UPS']). Confirm meanings.",
+            "[Claude] Both 'United Package' and 'UPS' exist; confirm these are truly distinct carriers and not duplicate or legacy entries for the same company."
+          ]
+        },
+        {
+          "name": "phone",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "(503) 555-3199": "(503) 555-3199",
+            "(503) 555-9831": "(503) 555-9831",
+            "(503) 555-9931": "(503) 555-9931",
+            "1-800-222-0451": "1-800-222-0451",
+            "1-800-225-5345": "1-800-225-5345",
+            "1-800-782-7892": "1-800-782-7892"
+          },
+          "is_foreign_key": false,
+          "human_label": "Contact Phone",
+          "business_description": "Primary customer service or dispatch phone number for the shipping carrier.",
+          "aliases": [
+            "carrier phone",
+            "shipper contact",
+            "phone number"
+          ],
+          "review_flags": [
+            "'phone' looks like a category/enum (values: ['(503) 555-3199', '(503) 555-9831', '(503) 555-9931', '1-800-222-0451', '1-800-225-5345', '1-800-782-7892']). Confirm meanings.",
+            "[Claude] Three entries use local 503 area code numbers while two use toll-free 1-800 numbers; verify all numbers are current and accurate."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_shipper_count",
+          "human_terms": [
+            "how many shippers do we have",
+            "number of carriers",
+            "total shipping partners"
+          ],
+          "formula": "COUNT(*) FROM public.shippers",
+          "requires_tables": [
+            "shippers"
+          ],
+          "description": "Total number of distinct shipping carriers on record."
+        },
+        {
+          "name": "orders_per_shipper",
+          "human_terms": [
+            "how many orders did each carrier handle",
+            "shipments by carrier",
+            "order volume per shipper"
+          ],
+          "formula": "SELECT s.company_name, COUNT(o.order_id) AS order_count FROM public.shippers s JOIN public.orders o ON s.shipper_id = o.ship_via GROUP BY s.company_name ORDER BY order_count DESC",
+          "requires_tables": [
+            "shippers",
+            "orders"
+          ],
+          "description": "Number of orders fulfilled by each shipping carrier.",
+          "review_flag": "Assumes orders table has a ship_via or shipper_id foreign key; confirm join column name."
+        },
+        {
+          "name": "shipper_share_pct",
+          "human_terms": [
+            "what percentage of orders does each carrier handle",
+            "carrier market share",
+            "shipper distribution"
+          ],
+          "formula": "SELECT s.company_name, ROUND(COUNT(o.order_id) * 100.0 / SUM(COUNT(o.order_id)) OVER (), 2) AS pct_share FROM public.shippers s JOIN public.orders o ON s.shipper_id = o.ship_via GROUP BY s.company_name",
+          "requires_tables": [
+            "shippers",
+            "orders"
+          ],
+          "description": "Percentage share of total orders handled by each shipping carrier.",
+          "review_flag": "Confirm orders table join key before using in production."
+        }
+      ],
+      "business_purpose": "Stores the list of shipping carriers and their contact information used to fulfill customer orders.",
+      "typical_questions": [
+        "Which shipping carriers do we work with?",
+        "What is the phone number for a specific shipper?",
+        "How many orders were handled by each shipping company?"
+      ],
+      "claude_notes": "This is a small, relatively static reference/lookup table with only 6 rows. It is likely joined to an orders or shipments table via shipper_id. The most notable concern is the potential duplication between 'United Package' and 'UPS' — these may represent the same real-world company (United Parcel Service) under different names, possibly due to legacy data entry. A data steward should confirm whether these are genuinely separate carrier contracts or a data quality issue. The 'DHL' entry does not appear in the sample rows, suggesting shipper_id 6 is DHL. Phone number formats are inconsistent (local vs. toll-free) which may reflect different carrier types or data entry practices.",
+      "review_flags": [
+        "'company_name' looks like a category/enum (values: ['Alliance Shippers', 'DHL', 'Federal Shipping', 'Speedy Express', 'United Package', 'UPS']). Confirm meanings.",
+        "'phone' looks like a category/enum (values: ['(503) 555-3199', '(503) 555-9831', '(503) 555-9931', '1-800-222-0451', '1-800-225-5345', '1-800-782-7892']). Confirm meanings."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "suppliers",
+      "schema": "public",
+      "row_count": 29,
+      "columns": [
+        {
+          "name": "supplier_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Supplier ID",
+          "business_description": "Unique numeric identifier assigned to each supplier; used as the primary key and foreign key in related tables such as products.",
+          "aliases": [
+            "supplier number",
+            "vendor ID"
+          ]
+        },
+        {
+          "name": "company_name",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Aux joyeux ecclésiastiques": "Aux joyeux ecclésiastiques",
+            "Bigfoot Breweries": "Bigfoot Breweries",
+            "Cooperativa de Quesos 'Las Cabras'": "Cooperativa de Quesos 'Las Cabras'",
+            "Escargots Nouveaux": "Escargots Nouveaux",
+            "Exotic Liquids": "Exotic Liquids",
+            "Forêts d'érables": "Forêts d'érables",
+            "Formaggi Fortini s.r.l.": "Formaggi Fortini s.r.l.",
+            "G'day, Mate": "G'day, Mate",
+            "Gai pâturage": "Gai pâturage",
+            "Grandma Kelly's Homestead": "Grandma Kelly's Homestead",
+            "Heli Süßwaren GmbH & Co. KG": "Heli Süßwaren GmbH & Co. KG",
+            "Karkki Oy": "Karkki Oy",
+            "Leka Trading": "Leka Trading",
+            "Lyngbysild": "Lyngbysild",
+            "Ma Maison": "Ma Maison",
+            "Mayumi's": "Mayumi's",
+            "New England Seafood Cannery": "New England Seafood Cannery",
+            "New Orleans Cajun Delights": "New Orleans Cajun Delights",
+            "Nord-Ost-Fisch Handelsgesellschaft mbH": "Nord-Ost-Fisch Handelsgesellschaft mbH",
+            "Norske Meierier": "Norske Meierier"
+          },
+          "is_foreign_key": false,
+          "human_label": "Company Name",
+          "business_description": "The official business name of the supplying company.",
+          "aliases": [
+            "vendor name",
+            "supplier name",
+            "vendor",
+            "manufacturer"
+          ],
+          "review_flags": [
+            "'company_name' looks like a category/enum (values: ['Aux joyeux ecclésiastiques', 'Bigfoot Breweries', \"Cooperativa de Quesos 'Las Cabras'\", 'Escargots Nouveaux', 'Exotic Liquids', \"Forêts d'érables\", 'Formaggi Fortini s.r.l.', \"G'day, Mate\"]). Confirm meanings."
+          ]
+        },
+        {
+          "name": "contact_name",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Anne Heikkonen": "Anne Heikkonen",
+            "Antonio del Valle Saavedra": "Antonio del Valle Saavedra",
+            "Beate Vileid": "Beate Vileid",
+            "Carlos Diaz": "Carlos Diaz",
+            "Chandra Leka": "Chandra Leka",
+            "Chantal Goulet": "Chantal Goulet",
+            "Charlotte Cooper": "Charlotte Cooper",
+            "Cheryl Saylor": "Cheryl Saylor",
+            "Dirk Luchte": "Dirk Luchte",
+            "Eliane Noz": "Eliane Noz",
+            "Elio Rossi": "Elio Rossi",
+            "Giovanni Giudici": "Giovanni Giudici",
+            "Guylène Nodier": "Guylène Nodier",
+            "Ian Devling": "Ian Devling",
+            "Jean-Guy Lauzon": "Jean-Guy Lauzon",
+            "Lars Peterson": "Lars Peterson",
+            "Marie Delamare": "Marie Delamare",
+            "Martin Bein": "Martin Bein",
+            "Mayumi Ohno": "Mayumi Ohno",
+            "Michael Björn": "Michael Björn"
+          },
+          "is_foreign_key": false,
+          "human_label": "Contact Name",
+          "business_description": "Full name of the primary business contact at the supplier company.",
+          "aliases": [
+            "rep name",
+            "account contact",
+            "point of contact"
+          ],
+          "review_flags": [
+            "'contact_name' looks like a category/enum (values: ['Anne Heikkonen', 'Antonio del Valle Saavedra', 'Beate Vileid', 'Carlos Diaz', 'Chandra Leka', 'Chantal Goulet', 'Charlotte Cooper', 'Cheryl Saylor']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "contact_title",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Accounting Manager": "Manages accounting/finance at supplier",
+            "Coordinator Foreign Markets": "Handles international/export coordination",
+            "Export Administrator": "Administers export operations",
+            "International Marketing Mgr.": "Manages international marketing",
+            "Marketing Manager": "Manages marketing activities",
+            "Marketing Representative": "Front-line marketing contact",
+            "Order Administrator": "Processes and manages orders",
+            "Owner": "Business owner / proprietor"
+          },
+          "is_foreign_key": false,
+          "human_label": "Contact Title",
+          "business_description": "Job title of the primary contact person at the supplier, indicating their role (e.g., owner, marketing manager, export administrator).",
+          "aliases": [
+            "job title",
+            "role",
+            "position"
+          ],
+          "review_flags": [
+            "'contact_title' looks like a category/enum (values: ['Accounting Manager', 'Coordinator Foreign Markets', 'Export Administrator', 'International Marketing Mgr.', 'Marketing Manager', 'Marketing Representative', 'Order Administrator', 'Owner']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "address",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "148 rue Chasseur": "148 rue Chasseur",
+            "170 Prince Edward Parade Hunter's Hill": "170 Prince Edward Parade Hunter's Hill",
+            "203, Rue des Francs-Bourgeois": "203, Rue des Francs-Bourgeois",
+            "22, rue H. Voiron": "22, rue H. Voiron",
+            "29 King's Way": "29 King's Way",
+            "2960 Rue St. Laurent": "2960 Rue St. Laurent",
+            "3400 - 8th Avenue Suite 210": "3400 - 8th Avenue Suite 210",
+            "471 Serangoon Loop, Suite #402": "471 Serangoon Loop, Suite #402",
+            "49 Gilbert St.": "49 Gilbert St.",
+            "707 Oxford Rd.": "707 Oxford Rd.",
+            "74 Rose St. Moonie Ponds": "74 Rose St. Moonie Ponds",
+            "9-8 Sekimai Musashino-shi": "9-8 Sekimai Musashino-shi",
+            "92 Setsuko Chuo-ku": "92 Setsuko Chuo-ku",
+            "Av. das Americanas 12.890": "Av. das Americanas 12.890",
+            "Bat. B 3, rue des Alpes": "Bat. B 3, rue des Alpes",
+            "Bogenallee 51": "Bogenallee 51",
+            "Brovallavägen 231": "Brovallavägen 231",
+            "Calle del Rosal 4": "Calle del Rosal 4",
+            "Frahmredder 112a": "Frahmredder 112a",
+            "Hatlevegen 5": "Hatlevegen 5"
+          },
+          "is_foreign_key": false,
+          "human_label": "Street Address",
+          "business_description": "Street-level mailing or physical address of the supplier.",
+          "aliases": [
+            "street",
+            "mailing address"
+          ],
+          "review_flags": [
+            "'address' looks like a category/enum (values: ['148 rue Chasseur', \"170 Prince Edward Parade Hunter's Hill\", '203, Rue des Francs-Bourgeois', '22, rue H. Voiron', \"29 King's Way\", '2960 Rue St. Laurent', '3400 - 8th Avenue Suite 210', '471 Serangoon Loop, Suite #402']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "city",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Ann Arbor": "Ann Arbor",
+            "Annecy": "Annecy",
+            "Bend": "Bend",
+            "Berlin": "Berlin",
+            "Boston": "Boston",
+            "Cuxhaven": "Cuxhaven",
+            "Frankfurt": "Frankfurt",
+            "Göteborg": "Göteborg",
+            "Lappeenranta": "Lappeenranta",
+            "London": "London",
+            "Lyngby": "Lyngby",
+            "Manchester": "Manchester",
+            "Melbourne": "Melbourne",
+            "Montceau": "Montceau",
+            "Montréal": "Montréal",
+            "New Orleans": "New Orleans",
+            "Osaka": "Osaka",
+            "Oviedo": "Oviedo",
+            "Paris": "Paris",
+            "Ravenna": "Ravenna"
+          },
+          "is_foreign_key": false,
+          "human_label": "City",
+          "business_description": "City where the supplier is located.",
+          "aliases": [
+            "town",
+            "supplier city"
+          ],
+          "review_flags": [
+            "'city' looks like a category/enum (values: ['Ann Arbor', 'Annecy', 'Bend', 'Berlin', 'Boston', 'Cuxhaven', 'Frankfurt', 'Göteborg']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "region",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Asturias": "Asturias",
+            "LA": "LA",
+            "MA": "MA",
+            "MI": "MI",
+            "NSW": "NSW",
+            "OR": "OR",
+            "Québec": "Québec",
+            "Victoria": "Victoria"
+          },
+          "is_foreign_key": false,
+          "human_label": "Region / State / Province",
+          "business_description": "State, province, or regional designation for the supplier's location. Sparsely populated — many international suppliers leave this blank.",
+          "aliases": [
+            "state",
+            "province",
+            "territory"
+          ],
+          "review_flags": [
+            "'region' looks like a category/enum (values: ['Asturias', 'LA', 'MA', 'MI', 'NSW', 'OR', 'Québec', 'Victoria']). Confirm meanings.",
+            "[Claude] NULL for many non-US/Canada suppliers; treat NULLs as 'not applicable' rather than missing data when filtering or grouping."
+          ]
+        },
+        {
+          "name": "postal_code",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "100": "100",
+            "545": "545",
+            "1320": "1320",
+            "2042": "2042",
+            "2800": "2800",
+            "3058": "3058",
+            "5442": "5442",
+            "10785": "10785",
+            "27478": "27478",
+            "33007": "33007",
+            "48100": "48100",
+            "48104": "48104",
+            "53120": "53120",
+            "60439": "60439",
+            "70117": "70117",
+            "71300": "71300",
+            "74000": "74000",
+            "75004": "75004",
+            "02134": "02134",
+            "0512": "0512"
+          },
+          "is_foreign_key": false,
+          "human_label": "Postal Code",
+          "business_description": "ZIP or postal code for the supplier's address. Format varies significantly by country.",
+          "aliases": [
+            "zip code",
+            "zip",
+            "postcode"
+          ],
+          "review_flags": [
+            "'postal_code' looks like a category/enum (values: ['02134', '0512', '100', '10785', '1320', '2042', '27478', '2800']). Confirm meanings.",
+            "[Claude] Stored as text to accommodate international formats; do not cast to numeric."
+          ]
+        },
+        {
+          "name": "country",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "Australia": "Australia",
+            "Brazil": "Brazil",
+            "Canada": "Canada",
+            "Denmark": "Denmark",
+            "Finland": "Finland",
+            "France": "France",
+            "Germany": "Germany",
+            "Italy": "Italy",
+            "Japan": "Japan",
+            "Netherlands": "Netherlands",
+            "Norway": "Norway",
+            "Singapore": "Singapore",
+            "Spain": "Spain",
+            "Sweden": "Sweden",
+            "UK": "UK",
+            "USA": "USA"
+          },
+          "is_foreign_key": false,
+          "human_label": "Country",
+          "business_description": "Country where the supplier is based.",
+          "aliases": [
+            "nation",
+            "supplier country",
+            "origin country"
+          ],
+          "review_flags": [
+            "'country' looks like a category/enum (values: ['Australia', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France', 'Germany', 'Italy']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "phone",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "(0)2-953010": "(0)2-953010",
+            "(010) 9984510": "(010) 9984510",
+            "(02) 555-5914": "(02) 555-5914",
+            "(03) 3555-5011": "(03) 3555-5011",
+            "(03) 444-2343": "(03) 444-2343",
+            "(04721) 8713": "(04721) 8713",
+            "(0544) 60323": "(0544) 60323",
+            "(06) 431-7877": "(06) 431-7877",
+            "(069) 992755": "(069) 992755",
+            "(089) 6547665": "(089) 6547665",
+            "(1) 03.83.00.68": "(1) 03.83.00.68",
+            "(100) 555-4822": "(100) 555-4822",
+            "(11) 555 4640": "(11) 555 4640",
+            "(12345) 1212": "(12345) 1212",
+            "(161) 555-4448": "(161) 555-4448",
+            "(171) 555-2222": "(171) 555-2222",
+            "(313) 555-5735": "(313) 555-5735",
+            "(503) 555-9931": "(503) 555-9931",
+            "(514) 555-2955": "(514) 555-2955",
+            "(514) 555-9022": "(514) 555-9022"
+          },
+          "is_foreign_key": false,
+          "human_label": "Phone Number",
+          "business_description": "Primary phone number for reaching the supplier contact. Format varies by country.",
+          "aliases": [
+            "telephone",
+            "supplier phone",
+            "contact number"
+          ],
+          "review_flags": [
+            "'phone' looks like a category/enum (values: ['(0)2-953010', '(010) 9984510', '(02) 555-5914', '(03) 3555-5011', '(03) 444-2343', '(04721) 8713', '(0544) 60323', '(06) 431-7877']). Confirm meanings."
+          ]
+        },
+        {
+          "name": "fax",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "43844115": "43844115",
+            "(02) 555-4873": "(02) 555-4873",
+            "(03) 444-6588": "(03) 444-6588",
+            "(04721) 8714": "(04721) 8714",
+            "(0544) 60603": "(0544) 60603",
+            "(089) 6547667": "(089) 6547667",
+            "(1) 03.83.00.62": "(1) 03.83.00.62",
+            "(12345) 1210": "(12345) 1210",
+            "(313) 555-3349": "(313) 555-3349",
+            "(514) 555-2921": "(514) 555-2921",
+            "(617) 555-3389": "(617) 555-3389",
+            "031-987 65 91": "031-987 65 91",
+            "38.76.98.58": "38.76.98.58"
+          },
+          "is_foreign_key": false,
+          "human_label": "Fax Number",
+          "business_description": "Fax number for the supplier. Frequently NULL; likely obsolete for many modern suppliers.",
+          "aliases": [
+            "facsimile"
+          ],
+          "review_flags": [
+            "'fax' looks like a category/enum (values: ['(02) 555-4873', '(03) 444-6588', '(04721) 8714', '(0544) 60603', '(089) 6547667', '(1) 03.83.00.62', '(12345) 1210', '(313) 555-3349']). Confirm meanings.",
+            "[Claude] High NULL rate expected; confirm whether fax is still a relevant communication channel."
+          ]
+        },
+        {
+          "name": "homepage",
+          "data_type": "text",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "#CAJUN.HTM#": "#CAJUN.HTM#",
+            "#FORMAGGI.HTM#": "#FORMAGGI.HTM#",
+            "G'day Mate (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/gdaymate.htm#": "G'day Mate (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/gdaymate.htm#",
+            "Mayumi's (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/mayumi.htm#": "Mayumi's (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/mayumi.htm#",
+            "Plutzer (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/plutzer.htm#": "Plutzer (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/plutzer.htm#"
+          },
+          "is_foreign_key": false,
+          "human_label": "Website / Homepage",
+          "business_description": "Supplier's website URL or reference. Some values appear to be legacy Access hyperlink format (e.g., '#CAJUN.HTM#') rather than standard URLs.",
+          "aliases": [
+            "website",
+            "URL",
+            "web address"
+          ],
+          "review_flags": [
+            "'homepage' looks like a category/enum (values: ['#CAJUN.HTM#', '#FORMAGGI.HTM#', \"G'day Mate (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/gdaymate.htm#\", \"Mayumi's (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/mayumi.htm#\", 'Plutzer (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/plutzer.htm#']). Confirm meanings.",
+            "[Claude] Many values are in legacy Microsoft Access hyperlink format, not standard HTTP URLs. Requires parsing or cleanup before use as clickable links. High NULL rate."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_suppliers",
+          "human_terms": [
+            "how many suppliers do we have",
+            "total number of vendors",
+            "supplier count"
+          ],
+          "formula": "COUNT(DISTINCT supplier_id) FROM public.suppliers",
+          "requires_tables": [
+            "suppliers"
+          ],
+          "description": "Total number of unique suppliers in the system."
+        },
+        {
+          "name": "suppliers_by_country",
+          "human_terms": [
+            "suppliers per country",
+            "which countries do our suppliers come from",
+            "supplier breakdown by country"
+          ],
+          "formula": "COUNT(DISTINCT supplier_id) FROM public.suppliers GROUP BY country ORDER BY COUNT(*) DESC",
+          "requires_tables": [
+            "suppliers"
+          ],
+          "description": "Number of suppliers in each country, useful for geographic diversification analysis."
+        },
+        {
+          "name": "suppliers_by_contact_title",
+          "human_terms": [
+            "what roles do supplier contacts hold",
+            "supplier contacts by job title"
+          ],
+          "formula": "COUNT(*) FROM public.suppliers GROUP BY contact_title ORDER BY COUNT(*) DESC",
+          "requires_tables": [
+            "suppliers"
+          ],
+          "description": "Distribution of supplier contacts by their job title, indicating who typically manages supplier relationships."
+        },
+        {
+          "name": "suppliers_with_no_fax",
+          "human_terms": [
+            "suppliers without a fax number",
+            "how many suppliers have no fax"
+          ],
+          "formula": "COUNT(*) FROM public.suppliers WHERE fax IS NULL",
+          "requires_tables": [
+            "suppliers"
+          ],
+          "description": "Count of suppliers lacking a fax number; useful for data completeness audits."
+        },
+        {
+          "name": "suppliers_with_homepage",
+          "human_terms": [
+            "how many suppliers have a website",
+            "suppliers with web presence"
+          ],
+          "formula": "COUNT(*) FROM public.suppliers WHERE homepage IS NOT NULL",
+          "requires_tables": [
+            "suppliers"
+          ],
+          "description": "Number of suppliers that have a homepage or website on record.",
+          "review_flag": "Homepage field contains legacy Access-format values; validate that non-NULL entries represent real, usable URLs before reporting."
+        }
+      ],
+      "business_purpose": "Stores master reference data for all product suppliers, including company identity, contact details, and geographic location.",
+      "typical_questions": [
+        "Which countries do our suppliers come from?",
+        "How many suppliers do we have per country or region?",
+        "Who is the primary contact at a given supplier company?",
+        "Which suppliers are based in Europe vs. North America?",
+        "What is the phone number or address for a specific supplier?"
+      ],
+      "claude_notes": "- With only 29 rows this is a small, stable reference/dimension table — likely rarely updated.\n- The `homepage` column contains legacy Microsoft Access hyperlink markup (e.g., '#CAJUN.HTM#' and embedded labels with '#url#' syntax). These should be parsed or cleaned before surfacing URLs to end users.\n- The `region` column is NULL for most non-North American suppliers; downstream queries joining to products or orders should handle NULLs gracefully.\n- The ENUM sample lists in the auto-classification reflect only a partial slice of values (29 rows total); all ENUM labels above are based on sample data and may not be exhaustive.\n- This table is almost certainly referenced as a foreign key from a `products` table (supplier_id), making it central to product sourcing and procurement analysis.\n- No soft-delete or active/inactive flag is present; if suppliers are ever discontinued, there is currently no way to distinguish active from inactive suppliers without joining to product or order activity.\n",
+      "review_flags": [
+        "'company_name' looks like a category/enum (values: ['Aux joyeux ecclésiastiques', 'Bigfoot Breweries', \"Cooperativa de Quesos 'Las Cabras'\", 'Escargots Nouveaux', 'Exotic Liquids', \"Forêts d'érables\", 'Formaggi Fortini s.r.l.', \"G'day, Mate\"]). Confirm meanings.",
+        "'contact_name' looks like a category/enum (values: ['Anne Heikkonen', 'Antonio del Valle Saavedra', 'Beate Vileid', 'Carlos Diaz', 'Chandra Leka', 'Chantal Goulet', 'Charlotte Cooper', 'Cheryl Saylor']). Confirm meanings.",
+        "'contact_title' looks like a category/enum (values: ['Accounting Manager', 'Coordinator Foreign Markets', 'Export Administrator', 'International Marketing Mgr.', 'Marketing Manager', 'Marketing Representative', 'Order Administrator', 'Owner']). Confirm meanings.",
+        "'address' looks like a category/enum (values: ['148 rue Chasseur', \"170 Prince Edward Parade Hunter's Hill\", '203, Rue des Francs-Bourgeois', '22, rue H. Voiron', \"29 King's Way\", '2960 Rue St. Laurent', '3400 - 8th Avenue Suite 210', '471 Serangoon Loop, Suite #402']). Confirm meanings.",
+        "'city' looks like a category/enum (values: ['Ann Arbor', 'Annecy', 'Bend', 'Berlin', 'Boston', 'Cuxhaven', 'Frankfurt', 'Göteborg']). Confirm meanings.",
+        "'region' looks like a category/enum (values: ['Asturias', 'LA', 'MA', 'MI', 'NSW', 'OR', 'Québec', 'Victoria']). Confirm meanings.",
+        "'postal_code' looks like a category/enum (values: ['02134', '0512', '100', '10785', '1320', '2042', '27478', '2800']). Confirm meanings.",
+        "'country' looks like a category/enum (values: ['Australia', 'Brazil', 'Canada', 'Denmark', 'Finland', 'France', 'Germany', 'Italy']). Confirm meanings.",
+        "'phone' looks like a category/enum (values: ['(0)2-953010', '(010) 9984510', '(02) 555-5914', '(03) 3555-5011', '(03) 444-2343', '(04721) 8713', '(0544) 60323', '(06) 431-7877']). Confirm meanings.",
+        "'fax' looks like a category/enum (values: ['(02) 555-4873', '(03) 444-6588', '(04721) 8714', '(0544) 60603', '(089) 6547667', '(1) 03.83.00.62', '(12345) 1210', '(313) 555-3349']). Confirm meanings.",
+        "'homepage' looks like a category/enum (values: ['#CAJUN.HTM#', '#FORMAGGI.HTM#', \"G'day Mate (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/gdaymate.htm#\", \"Mayumi's (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/mayumi.htm#\", 'Plutzer (on the World Wide Web)#http://www.microsoft.com/accessdev/sampleapps/plutzer.htm#']). Confirm meanings."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "territories",
+      "schema": "public",
+      "row_count": 53,
+      "columns": [
+        {
+          "name": "territory_id",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Territory ID",
+          "business_description": "A unique identifier for each sales territory, appears to be a US ZIP code or postal prefix.",
+          "aliases": [
+            "zip code",
+            "territory code",
+            "postal code"
+          ],
+          "review_flags": [
+            "[Claude] Values appear to be ZIP codes — confirm whether international or non-postal territory IDs may also exist."
+          ]
+        },
+        {
+          "name": "territory_description",
+          "data_type": "character varying",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "Territory Name",
+          "business_description": "The human-readable name of the territory, typically a city or town name.",
+          "aliases": [
+            "territory name",
+            "city",
+            "location name"
+          ],
+          "review_flags": [
+            "'territory_description' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] Sample data shows truncation ('Georgetow' instead of 'Georgetown') — verify whether the column length is sufficient for all values."
+          ]
+        },
+        {
+          "name": "region_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": true,
+          "joins_to_table": "region",
+          "joins_to_column": "region_id",
+          "human_label": "Region",
+          "business_description": "Foreign key linking this territory to its parent sales region; allows grouping territories into larger geographic units.",
+          "aliases": [
+            "sales region",
+            "region",
+            "area"
+          ],
+          "review_flags": [
+            "[Claude] Confirm the region table contains labels/names for each region ID so reports can display region names rather than numeric IDs."
+          ]
+        }
+      ],
+      "join_paths": [
+        {
+          "from_table": "territories",
+          "from_column": "region_id",
+          "to_table": "region",
+          "to_column": "region_id"
+        }
+      ],
+      "metrics": [
+        {
+          "name": "total_territories",
+          "human_terms": [
+            "how many territories are there",
+            "total number of territories"
+          ],
+          "formula": "COUNT(territory_id)",
+          "requires_tables": [
+            "territories"
+          ],
+          "description": "Total count of all defined sales territories."
+        },
+        {
+          "name": "territories_per_region",
+          "human_terms": [
+            "how many territories does each region have",
+            "territory count by region"
+          ],
+          "formula": "COUNT(territory_id) GROUP BY region_id",
+          "requires_tables": [
+            "territories"
+          ],
+          "description": "Number of territories assigned to each sales region."
+        },
+        {
+          "name": "distinct_regions_covered",
+          "human_terms": [
+            "how many regions are represented",
+            "number of active regions"
+          ],
+          "formula": "COUNT(DISTINCT region_id)",
+          "requires_tables": [
+            "territories"
+          ],
+          "description": "Number of unique sales regions that have at least one territory assigned."
+        }
+      ],
+      "business_purpose": "Stores geographic sales territories, each identified by a postal or zone code and linked to a broader sales region.",
+      "typical_questions": [
+        "Which territories belong to a given sales region?",
+        "How many territories are assigned to each region?",
+        "What is the territory description for a specific territory ID?"
+      ],
+      "claude_notes": "The territory_id column strongly resembles US ZIP codes based on the 5-digit numeric format seen in samples. The territory_description column appears to be truncated to 10 characters ('Georgetow' for Georgetown), which may cause readability issues in reports — a schema review is recommended. With only 53 rows this is a small reference/lookup table, likely used to join with employee or order data to assign geographic sales responsibility. No mandatory filters are recommended as this is a reference table typically used in full.",
+      "review_flags": [
+        "'territory_description' — high cardinality text. Is this a name/description field? Flag if searchable."
+      ],
+      "_reviewed": true
+    },
+    {
+      "name": "us_states",
+      "schema": "public",
+      "row_count": 51,
+      "columns": [
+        {
+          "name": "state_id",
+          "data_type": "smallint",
+          "is_nullable": false,
+          "is_primary_key": true,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "HIGH",
+          "never_aggregate": true,
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "State ID",
+          "business_description": "Numeric surrogate key uniquely identifying each state or territory record; likely used as a foreign key in other tables.",
+          "aliases": [
+            "state key",
+            "state code"
+          ],
+          "review_flags": [
+            "[Claude] Row count is 51, suggesting Washington D.C. is included alongside 50 states — confirm whether any other territories (e.g., Puerto Rico, Guam) are intentionally excluded."
+          ]
+        },
+        {
+          "name": "state_name",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "State Name",
+          "business_description": "Full official name of the U.S. state or district (e.g., 'California', 'District of Columbia').",
+          "aliases": [
+            "state",
+            "full state name",
+            "location"
+          ],
+          "review_flags": [
+            "'state_name' — high cardinality text. Is this a name/description field? Flag if searchable."
+          ]
+        },
+        {
+          "name": "state_abbr",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": false,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": false,
+          "is_foreign_key": false,
+          "human_label": "State Abbreviation",
+          "business_description": "Standard two-letter USPS postal abbreviation for the state or district (e.g., 'CA', 'TX', 'DC').",
+          "aliases": [
+            "postal code",
+            "state code",
+            "two-letter code",
+            "abbreviation"
+          ],
+          "review_flags": [
+            "'state_abbr' — high cardinality text. Is this a name/description field? Flag if searchable.",
+            "[Claude] Confirm abbreviation for Washington D.C. is 'DC' and that no non-standard abbreviations exist in the data."
+          ]
+        },
+        {
+          "name": "state_region",
+          "data_type": "character varying",
+          "is_nullable": true,
+          "is_primary_key": false,
+          "is_unique": false,
+          "exclude": false,
+          "skip": false,
+          "confidence": "MEDIUM",
+          "never_aggregate": false,
+          "aggregatable": [
+            "COUNT"
+          ],
+          "groupable": true,
+          "filterable": true,
+          "is_time_dimension": false,
+          "likely_enum": true,
+          "enum_values": {
+            "east": "Eastern Region",
+            "midwest": "Midwest Region",
+            "north": "Northern Region",
+            "south": "Southern Region",
+            "west": "Western Region"
+          },
+          "is_foreign_key": false,
+          "human_label": "Geographic Region",
+          "business_description": "Broad geographic grouping of states into five regions used for reporting and analysis rollups.",
+          "aliases": [
+            "region",
+            "area",
+            "territory",
+            "zone"
+          ],
+          "review_flags": [
+            "'state_region' looks like a category/enum (values: ['east', 'midwest', 'north', 'south', 'west']). Confirm meanings.",
+            "[Claude] The five-region taxonomy (east, north, midwest, south, west) is non-standard — most U.S. Census definitions use four regions. Confirm this grouping is intentional and that 'north' and 'east' are not duplicating Census Northeast. Validate which states fall under 'north' vs 'east'."
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "name": "states_per_region",
+          "human_terms": [
+            "how many states are in each region",
+            "state count by region",
+            "regional breakdown of states"
+          ],
+          "formula": "SELECT state_region, COUNT(state_id) AS state_count FROM public.us_states GROUP BY state_region ORDER BY state_count DESC",
+          "requires_tables": [
+            "us_states"
+          ],
+          "description": "Counts the number of states (or districts) assigned to each geographic region.",
+          "review_flag": "Result will include D.C. if present — decide whether it should be counted or excluded from regional totals."
+        },
+        {
+          "name": "total_states",
+          "human_terms": [
+            "total number of states",
+            "how many states do we cover"
+          ],
+          "formula": "SELECT COUNT(state_id) AS total_states FROM public.us_states",
+          "requires_tables": [
+            "us_states"
+          ],
+          "description": "Total count of rows in the reference table; expected to be 51 including Washington D.C."
+        },
+        {
+          "name": "region_list",
+          "human_terms": [
+            "what regions exist",
+            "list of regions",
+            "distinct regions"
+          ],
+          "formula": "SELECT DISTINCT state_region FROM public.us_states ORDER BY state_region",
+          "requires_tables": [
+            "us_states"
+          ],
+          "description": "Returns the distinct set of region values available for grouping and filtering."
+        }
+      ],
+      "business_purpose": "Reference table storing the 50 U.S. states plus Washington D.C., including their abbreviations and broad geographic region classifications.",
+      "typical_questions": [
+        "How many customers do we have in each region?",
+        "Which states belong to the western region?",
+        "What is the two-letter abbreviation for a given state?",
+        "How are our sales distributed across north, south, east, midwest, and west?"
+      ],
+      "claude_notes": "This is a small, stable reference/dimension table primarily used for lookups and joins rather than direct analysis. Key observations: 1. The 51-row count strongly implies Washington D.C. is included — document this explicitly for downstream consumers who may assume exactly 50 rows. 2. The five-region taxonomy deviates from the U.S. Census Bureau's standard four-region model; the separation of 'east' and 'north' should be validated and documented with a business owner to prevent inconsistent reporting. 3. No timestamps or audit columns are present — this table appears static, but a version/last_updated column could be useful if region assignments ever change. 4. state_abbr appears to be a natural unique key and could serve as a more human-readable foreign key alternative to state_id in joins. 5. This table is likely joined frequently to transactional tables (orders, customers, locations) — ensure indexes exist on state_id and state_abbr.\n",
+      "review_flags": [
+        "'state_name' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'state_abbr' — high cardinality text. Is this a name/description field? Flag if searchable.",
+        "'state_region' looks like a category/enum (values: ['east', 'midwest', 'north', 'south', 'west']). Confirm meanings."
+      ],
+      "_reviewed": true
+    }
+  ],
+  "review_summary": {
+    "tables_scanned": 14,
+    "total_columns": 92,
+    "auto_classified_high": 39,
+    "skip_candidates": 2,
+    "enum_candidates": 37,
+    "review_flags_total": 65,
+    "human_review_needed": true,
+    "ready_for_use": false
+  },
+  "review_status": "APPROVED",
+  "approved_date": "2026-03-16T09:02:53.517327+00:00",
+  "manifest_version": "0.4",
+  "manifest_updated": "2026-03-17T00:01:38.539839+00:00",
+  "manifest_history": [
+    {
+      "version": "0.1",
+      "date": "2026-03-16",
+      "summary": "Add join path and revenue metric documentation for order_details→orders→employees to prevent LLM from generating malformed SQL with backtick-quoted prose instead of valid queries"
+    },
+    {
+      "version": "0.2",
+      "date": "2026-03-16",
+      "summary": "Add join path and revenue metric documentation for order_details→orders→employees to prevent LLM from generating malformed SQL with backtick-quoted prose instead of valid queries"
+    },
+    {
+      "version": "0.3",
+      "date": "2026-03-16",
+      "summary": "Fix revenue_by_employee metric: correct formula and add missing orders table to requires_tables"
+    },
+    {
+      "version": "0.4",
+      "date": "2026-03-17",
+      "summary": "Add casting hint so revenue percentage calculations use NUMERIC instead of DOUBLE PRECISION to avoid ROUND() type mismatch in PostgreSQL"
+    }
+  ]
+}

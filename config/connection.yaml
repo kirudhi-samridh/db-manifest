@@ -1,0 +1,25 @@
+# Default single-DB config. For multiple databases use config/databases/<db_name>.yaml.
+
+db_name: northwind
+db_type: postgresql
+
+connection_params:
+  host:            localhost
+  port:            5432
+  dbname:          northwind
+  user:            postgres
+  password:        password123
+  connect_timeout: 10
+
+scanner:
+  schema:             public
+  sample_size:        2000
+  enrich_with_claude: true
+  exclude_tables:
+    - schema_migrations
+    - ar_internal_metadata
+    - flyway_schema_history
+
+output:
+  path:      ./output
+  log_level: INFO

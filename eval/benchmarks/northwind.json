@@ -1,0 +1,104 @@
+[
+  {
+    "id": "nw_s1",
+    "complexity": "simple",
+    "question": "How many customers are there?"
+  },
+  {
+    "id": "nw_s2",
+    "complexity": "simple",
+    "question": "List all products with their unit prices, sorted by price descending"
+  },
+  {
+    "id": "nw_s3",
+    "complexity": "simple",
+    "question": "How many orders were placed in total?"
+  },
+  {
+    "id": "nw_s4",
+    "complexity": "simple",
+    "question": "List all employees with their title and hire date"
+  },
+  {
+    "id": "nw_s5",
+    "complexity": "simple",
+    "question": "Which products are currently out of stock?"
+  },
+  {
+    "id": "nw_s6",
+    "complexity": "simple",
+    "question": "How many products are in each category?"
+  },
+
+  {
+    "id": "nw_m1",
+    "complexity": "medium",
+    "question": "What is the total revenue by employee?"
+  },
+  {
+    "id": "nw_m2",
+    "complexity": "medium",
+    "question": "Show top 10 customers by total order value"
+  },
+  {
+    "id": "nw_m3",
+    "complexity": "medium",
+    "question": "What are the top 5 best-selling products by quantity sold?"
+  },
+  {
+    "id": "nw_m4",
+    "complexity": "medium",
+    "question": "What is the average order value by country?"
+  },
+  {
+    "id": "nw_m5",
+    "complexity": "medium",
+    "question": "Which supplier provides the most products?"
+  },
+  {
+    "id": "nw_m6",
+    "complexity": "medium",
+    "question": "What is the total freight cost by shipper?"
+  },
+  {
+    "id": "nw_m7",
+    "complexity": "medium",
+    "question": "How many orders did each employee handle in 1997?"
+  },
+  {
+    "id": "nw_m8",
+    "complexity": "medium",
+    "question": "What is the average discount given per product category?"
+  },
+
+  {
+    "id": "nw_c1",
+    "complexity": "complex",
+    "question": "What is the monthly revenue trend for each product category in 1997?"
+  },
+  {
+    "id": "nw_c2",
+    "complexity": "complex",
+    "question": "Which customers have not placed an order in the last 6 months but were active before that?"
+  },
+  {
+    "id": "nw_c3",
+    "complexity": "complex",
+    "question": "Which products have declining sales — higher quantity sold in the first half of 1997 than the second half?"
+  },
+  {
+    "id": "nw_c4",
+    "complexity": "complex",
+    "question": "What is the revenue contribution percentage of each employee relative to total company revenue?"
+  },
+  {
+    "id": "nw_c5",
+    "complexity": "complex",
+    "question": "Which customers placed orders every month in 1997?"
+  },
+  {
+    "id": "nw_c6",
+    "complexity": "complex",
+    "question": "What is the average time between order date and shipped date by shipper?"
+  }
+]

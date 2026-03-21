@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+myenv/
+venv_311/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDEs and local tooling
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Scanner output (generated artifacts — not source)
+output/
+
+# ChromaDB vector store (rebuilt from manifest via pipeline.py reindex)
+vector_store/chroma_data/
+
+# Manifest lifecycle — keep approved/, exclude runtime-generated dirs
+manifests/draft/
+manifests/patches/
+manifests/golden/
+
+# Failure logs (runtime data)
+failures/raw/
+failures/analyzed/
+
+# Eval results (generated — regenerate with eval/run_eval.py)
+eval/results/
+eval/charts/
+
+# Paper artifacts (generated)
+paper/figures/
+paper/tables/
+
+# Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# mypy / type checkers
+.mypy_cache/
+.dmypy.json
+
+# Node
+node_modules/
+
+# Jupyter
+.ipynb_checkpoints/
